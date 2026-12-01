@@ -29,7 +29,7 @@ const FooterSection = () => {
         </CopyableTouchableOpacity>
 
         <CopyableTouchableOpacity
-          onPress={() => navigation.navigate('Report')} // 👈 navigate to Report
+          onPress={() => navigation.navigate('CollectionReport')}
           style={styles.iconButton}
         >
           <Icon name="file-text" size={24} color="#E8F5E9" />

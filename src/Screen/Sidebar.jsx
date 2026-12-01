@@ -95,10 +95,13 @@ const Sidebar = ({ children, menuItems, navigation }) => {
             <Text style={styles.menuText}>Profile</Text>
           </CopyableTouchableOpacity>
 
-          <TouchableOpacity style={styles.menuItem}>
+          <CopyableTouchableOpacity
+            style={styles.menuItem}
+            onPress={() => handleNavigate('CollectionReport')}
+          >
             <Icon name="file-text" size={22} color="#fff" />
-            <Text selectable style={styles.menuText}>Reports</Text>
-          </TouchableOpacity>
+            <Text style={styles.menuText}>Report</Text>
+          </CopyableTouchableOpacity>
 
           <TouchableOpacity style={styles.menuItem}>
             <Icon name="settings" size={22} color="#fff" />
