@@ -1,11 +1,11 @@
 import React, { useRef, useState } from 'react';
 import {
-  Modal,
   View,
   Text,
   ScrollView,
   StyleSheet,
 } from 'react-native';
+import Modal from '../../../../Components/ActivityModal';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Pagination from '../../../../Components/Pagination';
 import { cardHeader } from '../../../../style/cardHeader';

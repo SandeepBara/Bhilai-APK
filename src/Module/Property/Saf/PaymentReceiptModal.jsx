@@ -2,13 +2,13 @@
 
 import React from 'react';
 import {
-  Modal,
   View,
   Text,
   Pressable,
   StyleSheet,
   ScrollView,
 } from 'react-native';
+import Modal from '../../../Components/ActivityModal';
 import { CopyablePressable } from '../../../Components/CopyableControl';
 import { uiStyles } from '../../../style/theme';
 

@@ -195,7 +195,6 @@ const styles = StyleSheet.create({
   scrollContainer: {},
   box: {
     flex: 1,
-    backgroundColor: '#fff',
     borderRadius: 14,
     paddingVertical: 12,
     margin: 6,

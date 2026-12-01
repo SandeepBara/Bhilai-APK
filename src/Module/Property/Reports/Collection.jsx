@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -110,8 +110,9 @@ const CollectionReport = () => {
     }
   };
 
+  const initialFetch = useRef(fetchReport);
   useEffect(() => {
-    fetchReport(1);
+    initialFetch.current(1);
   }, []);
 
   const handleSearch = () => {

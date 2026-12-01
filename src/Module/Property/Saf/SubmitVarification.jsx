@@ -8,9 +8,9 @@ import {
   StyleSheet,
   TouchableOpacity,
   Alert,
-  Modal,
   TextInput,
 } from 'react-native';
+import Modal from '../../../Components/ActivityModal';
 import HeaderNavigation from '../../../Components/HeaderNavigation';
 import axios from 'axios';
 import {

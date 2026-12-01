@@ -5,8 +5,8 @@ import {
   Text,
   View,
   TouchableOpacity,
-  Modal,
 } from 'react-native';
+import Modal from '../../../../Components/ActivityModal';
 import Colors from '../../../Constants/Colors';
 import { CopyableTouchableOpacity } from '../../../../Components/CopyableControl';
 import { uiStyles } from '../../../../style/theme';

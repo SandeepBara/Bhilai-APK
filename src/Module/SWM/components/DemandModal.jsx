@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Modal, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native';
+import Modal from '../../../Components/ActivityModal';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from '../../../Components/AppButton';
 import PageSizePicker from '../../../Components/PageSizePicker';

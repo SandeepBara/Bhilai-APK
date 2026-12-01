@@ -4,10 +4,10 @@ import {
   Text,
   View,
   TouchableOpacity,
-  Modal,
   TextInput,
   Alert,
 } from 'react-native';
+import Modal from '../../../../Components/ActivityModal';
 import {Dropdown} from 'react-native-element-dropdown';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { CopyableTouchableOpacity } from '../../../../Components/CopyableControl';

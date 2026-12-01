@@ -4,9 +4,9 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  Modal,
   TouchableOpacity,
 } from 'react-native';
+import Modal from '../../../../Components/ActivityModal';
 import { CopyableTouchableOpacity } from '../../../../Components/CopyableControl';
 import { uiStyles } from '../../../../style/theme';
 

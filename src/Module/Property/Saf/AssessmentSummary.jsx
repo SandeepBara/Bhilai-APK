@@ -7,9 +7,9 @@ import {
   useWindowDimensions,
   Alert,
   ActivityIndicator,
-  Modal,
   TouchableOpacity,
 } from 'react-native';
+import Modal from '../../../Components/ActivityModal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Colors from '../../Constants/Colors';
 import axios from 'axios';

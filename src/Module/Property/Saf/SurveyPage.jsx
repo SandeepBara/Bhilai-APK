@@ -143,37 +143,37 @@ const SurveyPage = ({ route, navigation }) => {
 
   // Fetch new ward options when ward changes
   useEffect(() => {
-    fetchNewWardByOldWard(wardDropdown);
-  }, [wardVerification, wardDropdown]);
+    const fetchNewWard = async () => {
+      const oldWard = wardDropdown || data?.wardMstrId;
+      try {
+        const token = await getToken();
+        const headers = {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        };
+        const response = await axios.post(
+          NEW_WARD_BY_OLD_API,
+          { oldWardId: oldWard },
+          { headers },
+        );
 
-  const fetchNewWardByOldWard = async wardId => {
-    const oldWard = wardId || data?.wardMstrId;
-    try {
-      const token = await getToken();
-      const headers = {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      };
-      const response = await axios.post(
-        NEW_WARD_BY_OLD_API,
-        { oldWardId: oldWard },
-        { headers },
-      );
-
-      if (response?.data?.status) {
-        const newOptions = response.data.data.map(item => ({
-          label: item.wardNo,
-          value: item.id,
-        }));
-        setNewWardOptions(newOptions);
-      } else {
+        if (response?.data?.status) {
+          const newOptions = response.data.data.map(item => ({
+            label: item.wardNo,
+            value: item.id,
+          }));
+          setNewWardOptions(newOptions);
+        } else {
+          setNewWardOptions([]);
+        }
+      } catch (error) {
+        console.error('Error fetching new ward:', error);
         setNewWardOptions([]);
       }
-    } catch (error) {
-      console.error('Error fetching new ward:', error);
-      setNewWardOptions([]);
-    }
-  };
+    };
+
+    fetchNewWard();
+  }, [data?.wardMstrId, wardVerification, wardDropdown]);
 
   // Fetch apartments for multi-storied building
   const fetchApartments = async () => {

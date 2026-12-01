@@ -9,6 +9,7 @@ import { toastConfig } from './src/utils/toastConfig';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import useIdleLogout from './src/utils/useIdleLogout';
 import IdleLogoutWarning from './src/Components/IdleLogoutWarning';
+import { IdleActivityContext } from './src/Components/ActivityModal';
 
 import { propertyRoutes } from './src/Module/Property/PropertyRoutes';
 
@@ -43,10 +44,7 @@ const App = () => {
     const checkToken = async () => {
       try {
         const token = await AsyncStorage.getItem('token');
-        const expiry = await AsyncStorage.getItem('tokenExpiry');
-        const now = new Date().getTime();
-
-        if (token && expiry && now < JSON.parse(expiry)) {
+        if (token) {
           setInitialRoute('DashBoard');
         } else {
           await AsyncStorage.removeItem('token');
@@ -73,6 +71,7 @@ const App = () => {
       onTouchEnd={recordActivity}
     >
       <MasterDataProvider>
+        <IdleActivityContext.Provider value={recordActivity}>
         <AlertNotificationRoot>
           <NavigationContainer
             ref={navigationRef}
@@ -110,6 +109,7 @@ const App = () => {
             </Stack.Navigator>
           </NavigationContainer>
         </AlertNotificationRoot>
+        </IdleActivityContext.Provider>
       </MasterDataProvider>
 
       <IdleLogoutWarning secondsLeft={secondsLeft} onStay={staySignedIn} />

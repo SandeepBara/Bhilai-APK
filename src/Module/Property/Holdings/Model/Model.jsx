@@ -4,7 +4,6 @@ export { PaymentReceiptModal } from '../Models/PaymentReceiptModal';
 import {
   View,
   Text,
-  Modal,
   ScrollView,
   TouchableOpacity,
   StyleSheet,
@@ -16,6 +15,7 @@ import {
   Dimensions,
   Linking,
 } from 'react-native';
+import Modal from '../../../../Components/ActivityModal';
 import { Dropdown } from 'react-native-element-dropdown';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Colors from '../../../Constants/Colors';
@@ -574,14 +574,6 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.headignColor,
     padding: 10,
   },
-  row: {
-    flexDirection: 'row',
-    marginBottom: 6,
-    borderWidth: 0.5,
-    borderColor: '#ccc',
-    borderRadius: 4,
-    padding: 4,
-  },
   rowTable: {
     flexDirection: 'row',
     borderBottomWidth: 1,
@@ -591,10 +583,6 @@ const styles = StyleSheet.create({
     ...uiStyles.label,
     marginVertical: 2,
     width: 120,
-  },
-  value: {
-    ...uiStyles.text,
-    flex: 1,
   },
   headerRow: {
     backgroundColor: Colors.textSecondary,
@@ -616,17 +604,7 @@ const styles = StyleSheet.create({
     elevation: 4,
     paddingBottom: 20,
   },
-  tableRow: {
-    flexDirection: 'row',
-    padding: 4,
-    borderTopWidth: 1,
-    borderColor: '#ddd',
-    flexWrap: 'nowrap',
-  },
 
-  tableHeader: {
-    ...uiStyles.tableHeader,
-  },
 
   tableCell: {
     ...uiStyles.tableCell,
@@ -640,10 +618,6 @@ const styles = StyleSheet.create({
     ...uiStyles.tableHeaderText,
   },
 
-  modalContainer: {
-    backgroundColor: 'white',
-    padding: 20,
-  },
   header: {
     fontSize: 20,
     fontWeight: 'bold',
@@ -678,10 +652,6 @@ const styles = StyleSheet.create({
   metaRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-  },
-  label: {
-    ...uiStyles.label,
-    marginVertical: 2,
   },
   bold: {
     fontWeight: 'bold',
@@ -725,13 +695,6 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
     textAlign: 'center',
     marginTop: 15,
-  },
-  closeButton: {
-    marginTop: 20,
-    padding: 12,
-    backgroundColor: 'blue',
-    borderRadius: 8,
-    alignItems: 'center',
   },
   docModalContainer: {
     flex: 1,
@@ -812,12 +775,6 @@ const styles = StyleSheet.create({
   disabledButtonText: {
     color: '#888',
   },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   modalContainer: {
     backgroundColor: '#fff',
     margin: 10,
@@ -843,10 +800,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: 6,
-  },
-  label: {
-    ...uiStyles.label,
-    width: '60%',
   },
   value: {
     ...uiStyles.text,

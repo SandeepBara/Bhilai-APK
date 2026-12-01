@@ -21,7 +21,6 @@ import {
   responsiveWidth,
   responsiveFontSize,
 } from 'react-native-responsive-dimensions';
-import { BASE_URL } from '../config';
 import Colors from '../Module/Constants/Colors';
 
 import back_11 from '../assets/back_11.jpg';
@@ -37,7 +36,6 @@ const LoginScreen = ({ navigation }) => {
   const [userName, setUserName] = useState('');
   const [selected, setSelected] = useState('email'); // Default to 'email'
   const [showPassword, setShowPassword] = useState(false); // Show/hide password
-  console.log('BASE_URL:', BASE_URL); // Log the BASE_URL to verify it's imported correctly
 
   const handleLogin = async () => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -77,24 +75,19 @@ const LoginScreen = ({ navigation }) => {
       selected === 'email'
         ? { email, password, type: 'mobile' }
         : { userName, password, type: 'mobile' };
-    console.log("LOGIN_API", LOGIN_API);
     try {
       const response = await axios.post(LOGIN_API, loginPayload);
-      console.log('Login response:', response);
 
       if (response?.data?.data?.token) {
         const { token, userDetails } = response.data.data;
-        const expiryTime = new Date().getTime() + 5 * 60 * 1000; // 5 minutes from now
         await AsyncStorage.setItem('token', JSON.stringify(token));
         await AsyncStorage.setItem('userDetails', JSON.stringify(userDetails));
-        await AsyncStorage.setItem('tokenExpiry', JSON.stringify(expiryTime)); // store expiry
         showToast('success', 'Login Successfully!');
         navigation.navigate('DashBoard');
       } else {
         showToast('error', 'Check email & password please!');
       }
     } catch (error) {
-      console.error('Login error:', error.response?.data || error.message);
       if (error.response?.status === 401) {
         Alert.alert('Login Failed', 'Incorrect credentials');
       } else {

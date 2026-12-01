@@ -1,11 +1,11 @@
 import React from 'react';
 import {
-  Modal,
   View,
   Text,
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
+import Modal from '../../../../Components/ActivityModal';
 import { sharedStyles } from './sharedStyles';
 import { CopyableTouchableOpacity } from '../../../../Components/CopyableControl';
 

@@ -6,9 +6,9 @@ import {
   TouchableOpacity,
   StyleSheet,
   Alert,
-  Modal,
   ActivityIndicator,
 } from 'react-native';
+import Modal from '../Components/ActivityModal';
 import axios from 'axios';
 import {
   FORGET_PASS_API,

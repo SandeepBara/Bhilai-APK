@@ -1,5 +1,6 @@
 import React from 'react';
-import { Modal, ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
+import Modal from './ActivityModal';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { uiColors } from '../style/theme';
 

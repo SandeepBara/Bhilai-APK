@@ -1,5 +1,6 @@
 import React from 'react';
-import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import Modal from '../Components/ActivityModal';
 import { CopyableTouchableOpacity } from '../Components/CopyableControl';
 import { uiStyles } from '../style/theme';
 

@@ -1,6 +1,5 @@
 import React, { useState, useRef } from 'react';
 import {
-  Modal,
   View,
   Text,
   TouchableOpacity,
@@ -10,6 +9,7 @@ import {
   FlatList,
   Alert,
 } from 'react-native';
+import Modal from '../../../../Components/ActivityModal';
 import { WebView } from 'react-native-webview';
 import RNBlobUtil from 'react-native-blob-util';
 import PrintButton from '../../../../Components/PrintButton';

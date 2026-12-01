@@ -27,6 +27,17 @@ import { CopyableTouchableOpacity } from '../../../Components/CopyableControl';
 import { SAF_MASTER_DATA_API, NEW_WARD_BY_OLD_API } from '../../../api/apiRoutes';
 import { uiStyles } from '../../../style/theme';
 
+const selectRelation = [
+  { label: 'S/O', value: 'so' },
+  { label: 'D/O', value: 'do' },
+  { label: 'W/O', value: 'wo' },
+  { label: 'F/O', value: 'fo' },
+];
+const selectelectcate = [
+  { label: 'DSI', value: 'DSI' },
+  { label: 'DSII', value: 'DSII' },
+];
+
 const ApplyAssessmentComponentized = ({ navigation, route }) => {
   // Get data from route params if it's a reassessment or mutation
   const {
@@ -407,16 +418,6 @@ const ApplyAssessmentComponentized = ({ navigation, route }) => {
     { label: 'Yes', value: 'yes' },
     { label: 'No', value: 'no' },
   ];
-  const selectRelation = [
-    { label: 'S/O', value: 'so' },
-    { label: 'D/O', value: 'do' },
-    { label: 'W/O', value: 'wo' },
-    { label: 'F/O', value: 'fo' },
-  ];
-  const selectelectcate = [
-    { label: 'DSI', value: 'DSI' },
-    { label: 'DSII', value: 'DSII' },
-  ];
   const transferModeOptions = [
     { label: 'Sale', value: '1' },
     { label: 'Gift', value: '2' },
@@ -722,7 +723,10 @@ const ApplyAssessmentComponentized = ({ navigation, route }) => {
                   maximumDate={new Date()}
                   mode="date"
                   display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                  onChange={handleDateChange1}
+                  onChange={(event, date) => {
+                    setShowDatePicker(false);
+                    if (event.type === 'set' && date) setSelectedDate(date);
+                  }}
                 />
               )}
 
@@ -989,17 +993,6 @@ const styles = StyleSheet.create({
   },
   section: {
     marginBottom: 20,
-  },
-  input: {
-    ...uiStyles.input,
-    paddingVertical: 10,
-    marginBottom: 12,
-  },
-  dropdown: {
-    ...uiStyles.input,
-    height: 50,
-    marginBottom: 12,
-    justifyContent: 'center',
   },
   button: {
     ...uiStyles.primaryButton,

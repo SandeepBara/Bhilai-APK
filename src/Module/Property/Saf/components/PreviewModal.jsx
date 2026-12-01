@@ -1,5 +1,6 @@
 import React from 'react';
-import { Modal, View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import Modal from '../../../../Components/ActivityModal';
 import PropertyDetailsTable from './PropertyDetailsTable';
 import FloorDetailsTable from './FloorDetailsTable';
 import OtherPropertyFeaturesTable from './OtherPropertyFeaturesTable';

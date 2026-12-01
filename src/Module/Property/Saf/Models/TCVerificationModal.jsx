@@ -4,11 +4,11 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Modal,
   ScrollView,
   Alert,
   Linking,
 } from 'react-native';
+import Modal from '../../../../Components/ActivityModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { SAF_FIELD_VERIFICATION_DETAILS_API } from '../../../../api/apiRoutes';

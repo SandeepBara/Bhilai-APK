@@ -26,7 +26,7 @@ const WelcomeScreen = ({ navigation }) => {
     }, 6000);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [fadeAnim, navigation]);
 
   return (
     <ImageBackground

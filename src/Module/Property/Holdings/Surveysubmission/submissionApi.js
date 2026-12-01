@@ -128,8 +128,6 @@ console.log("Api Submisison data", submissionData?.extraFloors
     propTypeMstrId:
       submissionData?.propTypeMstrId || submissionData?.propertyTypeId,
     zoneMstrId: submissionData?.zoneMstrId,
-    roadWidth: submissionData?.roadWidth,
-    areaOfPlot: submissionData?.areaOfPlot,
     landOccupationDate:
       submissionData?.['Property Type (Current)'] === 'VACANT LAND' ||
       submissionData?.Verified_PropertyType === 'VACANT LAND'

@@ -15,14 +15,6 @@ export const sharedStyles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 8,
   },
-  printBtn: {
-    ...uiStyles.primaryButton,
-    marginBottom: 10,
-  },
-  printText: {
-    ...uiStyles.buttonText,
-    color: '#fff',
-  },
   scanBtn: {
     ...uiStyles.primaryButton,
     borderWidth: 2,
@@ -61,12 +53,6 @@ export const sharedStyles = StyleSheet.create({
   printerList: {
     maxHeight: 400,
     padding: 16,
-  },
-  sectionTitle: {
-    ...uiStyles.cardTitle,
-    marginTop: 8,
-    marginBottom: 12,
-    textTransform: 'uppercase',
   },
   deviceItem: {
     flexDirection: 'row',

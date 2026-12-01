@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -114,8 +114,9 @@ const PaymentWiseReport = () => {
     }
   };
 
+  const initialFetch = useRef(fetchReport);
   useEffect(() => {
-    fetchReport(1);
+    initialFetch.current(1);
   }, []);
 
   const handleSearch = () => {

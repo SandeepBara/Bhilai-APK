@@ -29,7 +29,7 @@ import React from 'react';
 import Header from '../../../Screen/Header';
 import Colors from '../../Constants/Colors';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import HeaderNavigation from '../../../Components/HeaderNavigation';
 import { getToken } from '../../../utils/auth';
@@ -242,7 +242,7 @@ const SafDetails = ({ route, navigation }) => {
     }
   };
 
-  const fetchSafDetails = async () => {
+  const fetchSafDetails = useCallback(async () => {
     setLoading(true);
     try {
       const response = await axios.post(
@@ -275,9 +275,9 @@ const SafDetails = ({ route, navigation }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id, token]);
 
-  const fetchPermission = async () => {
+  const fetchPermission = useCallback(async () => {
     try {
       const response = await axios.post(
         WORK_FLOW_PERMISSION,
@@ -299,7 +299,7 @@ const SafDetails = ({ route, navigation }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token, workflowId]);
 
   const handlePaymentTypeChange = item => {
     console.log('Payment Type selected:', item.value);
@@ -319,7 +319,7 @@ const SafDetails = ({ route, navigation }) => {
     } else {
       setLoading(false);
     }
-  }, [id, token]);
+  }, [fetchSafDetails, id, token]);
 
   useEffect(() => {
     if (maindata?.payableAmount) {
@@ -329,7 +329,7 @@ const SafDetails = ({ route, navigation }) => {
 
   useEffect(() => {
     if (workflowId && token) fetchPermission();
-  }, [workflowId, token]);
+  }, [fetchPermission, token, workflowId]);
 
   const processPayment = async () => {
     try {
@@ -916,14 +916,6 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.headignColor,
     padding: 10,
   },
-  row: {
-    flexDirection: 'row',
-    marginBottom: 6,
-    borderWidth: 0.5,
-    borderColor: '#ccc',
-    borderRadius: 4,
-    padding: 4,
-  },
   rowTable: {
     flexDirection: 'row',
     borderBottomWidth: 1,
@@ -933,10 +925,6 @@ const styles = StyleSheet.create({
     ...uiStyles.label,
     marginVertical: 2,
     width: 120,
-  },
-  value: {
-    ...uiStyles.text,
-    flex: 1,
   },
   headerRow: {
     backgroundColor: Colors.textSecondary,
@@ -958,17 +946,7 @@ const styles = StyleSheet.create({
     elevation: 4,
     paddingBottom: 20,
   },
-  tableRow: {
-    flexDirection: 'row',
-    padding: 4,
-    borderTopWidth: 1,
-    borderColor: '#ddd',
-    flexWrap: 'nowrap',
-  },
 
-  tableHeader: {
-    ...uiStyles.tableHeader,
-  },
 
   tableCell: {
     ...uiStyles.tableCell,
@@ -1086,12 +1064,6 @@ const styles = StyleSheet.create({
   disabledButtonText: {
     color: '#888',
   },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   modalContainer: {
     backgroundColor: '#fff',
     margin: 10,
@@ -1123,10 +1095,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: '#ffffffff',
     marginBottom: 8,
-  },
-  label: {
-    ...uiStyles.label,
-    width: '60%',
   },
   value: {
     ...uiStyles.text,

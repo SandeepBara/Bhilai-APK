@@ -22,6 +22,7 @@ export const LEASE_RENT_RECEIPT_API = `${leaseRentApi}/payment-receipt`;
 
 // Authentication and user profile
 export const LOGIN_API = `${BASE_URL}/api/login`;
+export const HEARTBEAT_API = `${BASE_URL}/api/heartbeat`;
 
 export const FORGET_PASS_API = `${BASE_URL}/api/forgot-password`
 

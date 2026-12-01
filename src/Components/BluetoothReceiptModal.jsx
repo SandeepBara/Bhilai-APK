@@ -4,13 +4,13 @@ import {
   Alert,
   Image,
   Linking,
-  Modal,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import Modal from './ActivityModal';
 import Button from './AppButton';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import RNFS from 'react-native-fs';

@@ -5,12 +5,12 @@ import {
   StyleSheet,
   TextInput,
   TouchableOpacity,
-  Modal,
   SafeAreaView,
   ScrollView,
   Alert,
   Image,
 } from 'react-native';
+import Modal from '../../../../Components/ActivityModal';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import { getToken } from '../../../../utils/auth';

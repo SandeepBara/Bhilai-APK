@@ -1,9 +1,10 @@
 module.exports = {
   preset: 'react-native',
+  setupFiles: ['react-native-gesture-handler/jestSetup.js'],
   transform: {
-    '^.+\.jsx?$': 'babel-jest',
+    '^.+\\.[jt]sx?$': 'babel-jest',
   },
   transformIgnorePatterns: [
-    'node_modules/(?!(react-native|@react-native|@react-navigation|react-native-element-dropdown|react-native-month-year-picker|react-native-vector-icons|@react-native-community|react-native-calendar-picker|react-native-modal|react-native-animatable|react-native-linear-gradient)/)',
+    'node_modules/(?!(react-native(?:-[^/]+)?|@react-native(?:-community|-async-storage|-clipboard)?|@react-navigation)/)',
   ],
 };
