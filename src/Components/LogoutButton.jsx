@@ -14,13 +14,16 @@ const LogoutButton = () => {
 
   const handleLogout = async () => {
     try {
-      await AsyncStorage.removeItem('token');
-      await AsyncStorage.removeItem('userDetails');
-      await AsyncStorage.removeItem('tokenExpiry');
+      await AsyncStorage.multiRemove(['token', 'userDetails', 'tokenExpiry']);
 
       showToast('success', 'Logged out successfully!');
 
-      navigation.navigate('LoginScreen');
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [{ name: 'LoginScreen' }],
+        }),
+      );
     } catch (error) {
       showToast('error', 'Logout failed!');
     }
