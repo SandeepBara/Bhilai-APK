@@ -4,6 +4,7 @@ import Button from '../../../Components/AppButton';
 import { uiStyles } from '../../../style/theme';
 import { SHOP_RENT_DETAILS_API, SHOP_RENT_GENERATE_API } from '../../../api/apiRoutes';
 import PaymentHistory from '../components/PaymentHistory';
+import ShopRentPayment from '../components/ShopRentPayment';
 import { Panel, Result, ShopPage, ShopTable, Values } from '../components/ShopRentUI';
 import { errorMessage, list, shopRentRequest, useShopRentData } from '../shopRentRequests';
 import { isTrue, ownerFields, shopFields } from '../shopRentFields';
@@ -13,6 +14,7 @@ export default function ShopRentDetails({ route, navigation }) {
   const body = useMemo(() => ({ id }), [id]);
   const [revision, setRevision] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [showPayment, setShowPayment] = useState(false);
   const busy = useRef(false);
   const result = useShopRentData(SHOP_RENT_DETAILS_API, body, revision);
 
@@ -67,10 +69,21 @@ export default function ShopRentDetails({ route, navigation }) {
               <Button title="View Holding" onPress={() => navigation.navigate('HoldingDetails', { id: shop.propertyDetailId })} />
             )}
             <Button title="View Demand History" onPress={() => navigation.navigate('ShopRentHistory', { id })} />
+            {!isTrue(shop.lockStatus) && isTrue(shop.userPermission?.canTakePayment ?? true) && (
+              <Button title="Make Payment" onPress={() => setShowPayment(true)} />
+            )}
             {!isTrue(shop.lockStatus) && isTrue(shop.userPermission?.canGenerateDemand ?? true) && (
               <Button title={saving ? 'Generating…' : 'Generate Demand'} disabled={saving} onPress={generate} />
             )}
           </Panel>
+          {showPayment && (
+            <ShopRentPayment id={id} onClose={() => setShowPayment(false)} onPaid={receiptId => {
+              setShowPayment(false);
+              setRevision(value => value + 1);
+              if (receiptId != null) navigation.navigate('ShopRentReceipt', { id: receiptId });
+              else Alert.alert('Payment successful');
+            }} />
+          )}
         </>
       )}</Result>
     </ShopPage>

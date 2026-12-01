@@ -5,9 +5,8 @@ import { Dropdown } from 'react-native-element-dropdown';
 import Button from '../../../Components/AppButton';
 import { CopyableTouchableOpacity } from '../../../Components/CopyableControl';
 import { SWM_DUE_API, SWM_PAY_DUE_API } from '../../../api/apiRoutes';
-import { SwmPaymentForm } from './SwmPaymentForm';
+import SwmPaymentForm from './SwmPaymentForm';
 import { SwmTable } from './SwmTable';
-import { Card } from './SwmUI';
 import { message, request, rows, useData } from '../swmRequests';
 import { styles } from '../swmStyles';
 
@@ -40,20 +39,42 @@ export default function DemandModal({ id, showTakePayment = false, onClose, onPa
     if (!inFlight.current) onClose();
   };
 
+  const closePayment = () => {
+    if (!inFlight.current) setShowPaymentForm(false);
+  };
+
   async function pay(payment) {
     if (!canSubmit || inFlight.current) return;
     inFlight.current = true;
     setSaving(true);
     try {
-      const result = await request(SWM_PAY_DUE_API, { id, ...payment });
+      const result = await request(SWM_PAY_DUE_API, { id, ...payment, paymentType: 'FULL' });
       onPaid(result?.tranId);
     } catch (error) {
       Alert.alert('Payment failed', message(error));
+      setShowPaymentForm(false);
       setDueQuery({ id });
     } finally {
       inFlight.current = false;
       setSaving(false);
     }
+  }
+
+  if (showPaymentForm && canSubmit) {
+    return (
+      <Modal visible transparent animationType="fade" onRequestClose={closePayment}>
+        <SafeAreaView style={styles.demandOverlay}>
+          <View style={styles.paymentPanel}>
+            <View style={styles.toolbar}>
+              <Text selectable accessibilityRole="header" style={styles.toolbarTitle}>Make SWM Payment</Text>
+            </View>
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.demandContent}>
+              <SwmPaymentForm id={id} due={data} saving={saving} onCancel={closePayment} onSubmit={pay} />
+            </ScrollView>
+          </View>
+        </SafeAreaView>
+      </Modal>
+    );
   }
 
   return (
@@ -153,16 +174,10 @@ export default function DemandModal({ id, showTakePayment = false, onClose, onPa
                 {showTakePayment && paymentPending && (
                   <Text selectable>Wait for the previous payment to clear.</Text>
                 )}
-                {canSubmit && !showPaymentForm && (
+                {canSubmit && (
                   <View style={styles.payNow}>
                     <Button title="Pay Now" onPress={() => setShowPaymentForm(true)} />
                   </View>
-                )}
-                {canSubmit && showPaymentForm && (
-                  <Card title="Process Payment">
-                    <SwmPaymentForm payable={payable} saving={saving}
-                      onCancel={() => setShowPaymentForm(false)} onSubmit={pay} />
-                  </Card>
                 )}
               </>
             )}

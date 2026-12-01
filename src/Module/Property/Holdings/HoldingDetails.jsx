@@ -19,9 +19,10 @@ import { TCVerificationModal } from '../Saf/Models/TCVerificationModal';
 import PropertyTaxNoticeModal from '../Saf/Models/PropertyTaxNoticeModal';
 import React from 'react';
 import Colors from '../../Constants/Colors';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import HeaderNavigation from '../../../Components/HeaderNavigation';
+import HoldingPaymentForm from './Models/HoldingPaymentForm';
 import {
   PayNowModal,
   ViewDemandModal,
@@ -86,7 +87,7 @@ function HoldingTable({ title, columns, rows, note }) {
 }
 
 const HoldingDetails = ({ route, navigation }) => {
-  const { bottom } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const { id } = route.params;
   console.log(id, 'holdign id');
   const [holdingData, setHoldingData] = useState('');
@@ -108,6 +109,9 @@ const HoldingDetails = ({ route, navigation }) => {
   const [currentdemand, setCurrentDemand] = useState(null);
   const [maindata, setMaindata] = useState(null);
   const [showPayNow, setShowPayNow] = useState(false);
+  const [includeSwm, setIncludeSwm] = useState(false);
+  const [loadingDemand, setLoadingDemand] = useState(false);
+  const demandInFlight = useRef(false);
 
   const [docModalVisible, setDocModalVisible] = useState(false);
   const [imageModalVisible, setImageModalVisible] = useState(false);
@@ -115,22 +119,9 @@ const HoldingDetails = ({ route, navigation }) => {
   const [imageLoading, setImageLoading] = useState(false);
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [payNowModalVisible, setPayNowModalVisible] = useState(false);
-  const [paymentType, setPaymentType] = useState(null);
-  const [paymentMode, setPaymentMode] = useState(null);
-  const [amount, setAmount] = useState('0.00');
-  const [refNo, setRefNo] = useState('');
-  const [chequeDate, setChequeDate] = useState(null);
-  const [showDatePicker, setShowDatePicker] = useState(false);
-  const [bankName, setBankName] = useState('');
-  const [branchName, setBranchName] = useState('');
-
-  const paymentTypeData = [{ label: 'Full', value: 'Full' }];
-
-  const paymentModeData = [
-    { label: 'Online', value: 'Online' },
-    { label: 'Cash', value: 'Cash' },
-    { label: 'UPI', value: 'UPI' },
-  ];
+  const [paying, setPaying] = useState(false);
+  const paymentInFlight = useRef(false);
+  const [paymentRevision, setPaymentRevision] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
   const [selectedData, setSelectedData] = useState(null);
   const [visible, setVisible] = useState(false);
@@ -183,7 +174,7 @@ const HoldingDetails = ({ route, navigation }) => {
     if (id) {
       fetchSafDetails();
     }
-  }, [id, token]); // ✅ depend on id only
+  }, [id, token, paymentRevision]);
 
   useEffect(() => {
     const loadToken = async () => {
@@ -207,13 +198,16 @@ const HoldingDetails = ({ route, navigation }) => {
     setSelectedData(id); // store it in state to use in modal
   };
 
-  const viewdemand = async id => {
+  const viewdemand = async (id, isSWMDemand) => {
+    if (demandInFlight.current) return;
+    demandInFlight.current = true;
+    setLoadingDemand(true);
     try {
       const token = await getToken(); // ✅ get auth token first
 
       const response = await axios.post(
         HOLDING_DEMAND_API,
-        { id }, // ✅ send id in body
+        { id, isSWMDemand },
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -223,6 +217,9 @@ const HoldingDetails = ({ route, navigation }) => {
 
       // ✅ API structure: { status, message, data }
       const responseData = response?.data?.data;
+      if (!response?.data?.status || !responseData) {
+        throw new Error(response?.data?.message || 'Unable to fetch demand');
+      }
       console.log('Demand API Response:', responseData);
 
       const demandList = responseData?.demandList || [];
@@ -231,13 +228,16 @@ const HoldingDetails = ({ route, navigation }) => {
       setMaindata(responseData);
       setCurrentDemand(currentDemand);
       setDemandList(demandList);
-      setViewDemandVisible(true);
+      setIncludeSwm(isSWMDemand);
     } catch (error) {
       console.error(
         'viewdemand error:',
         error?.response?.data || error.message,
       );
-      Alert.alert('Error', 'Unable to fetch demand');
+      Alert.alert('Error', error.response?.data?.message || error.message);
+    } finally {
+      demandInFlight.current = false;
+      setLoadingDemand(false);
     }
   };
 
@@ -298,87 +298,32 @@ const HoldingDetails = ({ route, navigation }) => {
     }
   };
 
-  const handlePaymentTypeChange = item => {
-    console.log('Payment Type selected:', item.value);
-    setPaymentType(item.value);
-  };
-
-  const handlePaymentModeChange = item => {
-    console.log('Payment Mode selected:', item.value);
-    setPaymentMode(item.value);
-  };
-
-  // Update amount when maindata changes - MUST be before any conditional returns
-
-  // useEffect(() => {
-  //   if (id && token) {
-  //     fetchSafDetails();
-  //   } else {
-  //     setLoading(false);
-  //   }
-  // }, [id, token]);
-
-  useEffect(() => {
-    if (maindata?.payableAmount) {
-      setAmount(maindata.payableAmount.toString());
-    }
-  }, [maindata]);
-
   useEffect(() => {
     if (workflowId && token) fetchPermission();
   }, [workflowId, token]);
 
-  const processPayment = async () => {
-    const token = await getToken();
+  const processPayment = async payment => {
+    if (paymentInFlight.current) return;
+    paymentInFlight.current = true;
+    setPaying(true);
     try {
-      const paymentData = {
-        id: id, // e.g. 143
-        paymentType: paymentType?.toUpperCase() || 'FULL',
-        paymentMode: paymentMode?.toUpperCase() || 'CASH',
-        amount: amount || '0.00', // make sure you pass this too
-        chequeNo: paymentMode === 'CASH' ? '' : refNo || '',
-        chequeDate:
-          paymentMode === 'CASH'
-            ? ''
-            : chequeDate
-            ? chequeDate.toISOString().split('T')[0]
-            : '',
-        bankName: paymentMode === 'CASH' ? '' : bankName || '',
-        branchName: paymentMode === 'CASH' ? '' : branchName || '',
-      };
+      const token = await getToken();
+      if (!token) throw new Error('Please sign in again.');
+      const { data } = await axios.post(HOLDING_PAY_DEMAND_API, { id, ...payment }, {
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      if (!data?.status) throw new Error(data?.message || 'Payment failed');
 
-      const response = await axios.post(
-        HOLDING_PAY_DEMAND_API,
-        paymentData,
-        {
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
-      console.log('my data resposne of apyment', response.data.status);
-      if (response.data?.status === true) {
-        Alert.alert(
-          'Success',
-          response.data.message || 'Payment Successfully Done',
-        );
-        return { success: true, tranId: response.data?.data?.tranId };
-      } else {
-        Alert.alert(
-          'Payment Error',
-          response.data?.message || 'Payment failed',
-        );
-        return { success: false };
-      }
+      setPayNowModalVisible(false);
+      setViewDemandVisible(false);
+      setPaymentRevision(value => value + 1);
+      Alert.alert('Success', data.message || 'Payment successful.');
+      if (data.data?.tranId != null) await handleViewReceipt(data.data.tranId);
     } catch (error) {
-      console.error('Payment error:', error);
-      Alert.alert(
-        'Payment Error',
-        error.response?.data?.message ||
-          'Failed to process payment. Please try again.',
-      );
-      return { success: false };
+      Alert.alert('Payment Error', error.response?.data?.message || error.message);
+    } finally {
+      paymentInFlight.current = false;
+      setPaying(false);
     }
   };
 
@@ -405,9 +350,13 @@ const HoldingDetails = ({ route, navigation }) => {
   const isLocked = yesNo(safData?.lockStatus) === 'Yes';
 
   const openDemand = showPayment => {
+    if (demandInFlight.current) return;
     setShowPayNow(showPayment);
+    setDemandList(null);
+    setMaindata(null);
+    setIncludeSwm(false);
     setViewDemandVisible(true);
-    viewdemand(id);
+    viewdemand(id, false);
   };
 
   return (
@@ -637,56 +586,25 @@ const HoldingDetails = ({ route, navigation }) => {
           </>
         )}
       </View>
-      <PayNowModal
-        visible={payNowModalVisible}
-        onClose={() => setPayNowModalVisible(false)}
-        paymentTypeData={paymentTypeData}
-        paymentModeData={paymentModeData}
-        paymentType={paymentType}
-        setPaymentType={setPaymentType}
-        paymentMode={paymentMode}
-        setPaymentMode={setPaymentMode}
-        refNo={refNo}
-        setRefNo={setRefNo}
-        chequeDate={chequeDate}
-        setChequeDate={setChequeDate}
-        showDatePicker={showDatePicker}
-        setShowDatePicker={setShowDatePicker}
-        bankName={bankName}
-        setBankName={setBankName}
-        branchName={branchName}
-        setBranchName={setBranchName}
-        amount={amount}
-        setAmount={setAmount}
-        onProceed={async () => {
-          if (!paymentType || !paymentMode) {
-            Alert.alert('Validation Error', 'Please fill all required fields');
-            return;
-          }
-          if (paymentMode !== 'Cash' && (!refNo || !bankName || !branchName)) {
-            Alert.alert('Validation Error', 'Please fill all payment details');
-            return;
-          }
-          setPayNowModalVisible(false);
-          const paymentResult = await processPayment();
-          if (paymentResult.success) {
-            setViewDemandVisible(false);
-            setPaymentType(null);
-            setPaymentMode(null);
-            setRefNo('');
-            setBankName('');
-            setBranchName('');
-            setChequeDate(null);
-            await handleViewReceipt(paymentResult.tranId);
-          }
-        }}
-      />
+      {payNowModalVisible && (
+        <Modal visible animationType="slide"
+          onRequestClose={() => { if (!paymentInFlight.current) setPayNowModalVisible(false); }}>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingTop: top + 16 }}>
+            <Text selectable style={uiStyles.title}>Make Property Payment</Text>
+            <HoldingPaymentForm id={id} due={maindata} includeSwm={includeSwm} saving={paying}
+              onCancel={() => setPayNowModalVisible(false)} onSubmit={processPayment} />
+          </ScrollView>
+        </Modal>
+      )}
 
       <ViewDemandModal
         visible={viewDemandVisible}
         onClose={() => setViewDemandVisible(false)}
         demandlist={demandlist}
         maindata={maindata}
+        includeSwm={includeSwm}
+        loadingDemand={loadingDemand}
+        onIncludeSwmChange={value => viewdemand(id, value)}
         showPayNow={showPayNow}
         onPayNowPress={() => setPayNowModalVisible(true)}
       />

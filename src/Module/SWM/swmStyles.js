@@ -33,6 +33,7 @@ export const styles = StyleSheet.create({
   record: { paddingBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#cbd5e1' },
   demandOverlay: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 12, backgroundColor: 'rgba(0,0,0,0.48)' },
   demandPanel: { width: '100%', maxWidth: 1100, height: '92%', backgroundColor: '#fff', borderRadius: 10 },
+  paymentPanel: { width: '100%', maxWidth: 520, maxHeight: '92%', backgroundColor: '#fff', borderRadius: 10 },
   toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 8 },
   toolbarTitle: { fontSize: 20, fontWeight: '700', color: '#1e3a8a' },
   closeDemand: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },

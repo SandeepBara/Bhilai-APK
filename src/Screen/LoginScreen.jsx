@@ -77,7 +77,7 @@ const LoginScreen = ({ navigation }) => {
       selected === 'email'
         ? { email, password, type: 'mobile' }
         : { userName, password, type: 'mobile' };
-
+    console.log("LOGIN_API", LOGIN_API);
     try {
       const response = await axios.post(LOGIN_API, loginPayload);
       console.log('Login response:', response);

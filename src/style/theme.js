@@ -45,5 +45,6 @@ export const uiStyles = StyleSheet.create({
   buttonText: { fontSize: 14, fontWeight: '700', textAlign: 'center' },
   primaryButtonText: { color: uiColors.surface, fontSize: 14, fontWeight: '700', textAlign: 'center' },
   secondaryButtonText: { color: uiColors.text, fontSize: 14, fontWeight: '700', textAlign: 'center' },
+  dangerButtonText: { color: uiColors.danger, fontSize: 14, fontWeight: '700', textAlign: 'center' },
   disabledButton: { opacity: 0.5 },
 });

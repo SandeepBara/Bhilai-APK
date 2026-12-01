@@ -6,6 +6,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import Colors from '../../Constants/Colors';
 import { WORK_FLOW_PERMISSION } from '../../../api/apiRoutes';
@@ -25,7 +26,6 @@ import {
   WATER_APPLICATION_DETAILS_API,
   WATER_APPLICATION_DUE_API,
   WATER_APPLICATION_PAYMENT_RECEIPT_API,
-  WATER_APPLICATION_PAY_DEMAND_API,
   WATER_APPLICATION_DOCUMENTS_API,
 } from '../../../api/apiRoutes';
 import {
@@ -51,9 +51,7 @@ const Details = ({ route }) => {
   const [workflowData, setWorkflowData] = useState(null);
   const [documents, setDocuments] = useState([]);
   const [levelRemarks, setLevelRemarks] = useState([]);
-  const [tradeDue, setTradeDue] = useState(null);
   const [tcVerification, setTcVerification] = useState(null);
-  const [tradeId, setTradeId] = useState(null);
 
   const [loading, setLoading] = useState(false);
   const [modalVerificationData, setModalVerificationData] = useState(null);
@@ -88,6 +86,21 @@ const Details = ({ route }) => {
   const id = route?.params?.id;
   const navigation = useNavigation();
 
+  const showPaymentReceipt = async transactionId => {
+    if (transactionId == null) return;
+    try {
+      const token = await getToken();
+      const { data } = await axios.post(WATER_APPLICATION_PAYMENT_RECEIPT_API, { id: transactionId }, {
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      if (!data?.status || !data.data) throw new Error(data?.message || 'Receipt unavailable.');
+      setTradPaymentRecipt(data.data);
+      setShowReceipt(true);
+    } catch (error) {
+      Alert.alert('Payment Receipt', error.response?.data?.message || error.message);
+    }
+  };
+
   const fetchAllData = async () => {
     if (!id) return;
     setLoading(true);
@@ -114,17 +127,11 @@ const Details = ({ route }) => {
       }
 
       const workflowId = tradeRes?.data?.data?.workflowId || 0;
-      // console.log('Trade details ID:', tradeRes?.data?.data?.tranDtls?.[0]?.id);
-      const newTradeId = tradeRes?.data?.data?.tranDtls?.[0]?.id;
-      setTradeId(newTradeId);
-      console.log('jbdfjads', newTradeId); // ✅ Logs immediately
 
       // Run other APIs in parallel
       const [
         waterDue,
         workflowRes,
-        paymentRes,
-        receiptRes,
         documentRes,
         fieldverification,
       ] = await Promise.all([
@@ -136,17 +143,6 @@ const Details = ({ route }) => {
         axios.post(
           WORK_FLOW_PERMISSION,
           { wfId: workflowId },
-          { headers: { Authorization: `Bearer ${token}` } },
-        ),
-        axios.post(
-          WATER_APPLICATION_PAYMENT_RECEIPT_API,
-          { id: newTradeId },
-          { headers: { Authorization: `Bearer ${token}` } },
-        ),
-
-        axios.post(
-          WATER_APPLICATION_PAY_DEMAND_API,
-          { id },
           { headers: { Authorization: `Bearer ${token}` } },
         ),
         axios.post(
@@ -169,8 +165,6 @@ const Details = ({ route }) => {
 
       if (waterDue?.data?.status) setWaterDue(waterDue.data.data);
       if (workflowRes?.data?.status) setWorkflowData(workflowRes.data.data);
-      if (paymentRes?.data?.status) setTradeDue(paymentRes.data.data);
-      if (paymentRes?.data?.status) setTradPaymentRecipt(paymentRes.data.data);
       if (documentRes?.data?.status) setDocuments(documentRes.data.data);
     } catch (err) {
       console.log('❌ Error fetching data:', err.response?.data || err.message);
@@ -185,12 +179,6 @@ const Details = ({ route }) => {
     fetchAllData();
   }, [id]);
 
-  useEffect(() => {
-    if (tradeId) {
-      console.log('Trade ID updated:', tradeId);
-      // you can call next API here, e.g. fetchReceipt(tradeId);
-    }
-  }, [tradeId]);
 
   if (loading) {
     return (
@@ -335,7 +323,7 @@ const Details = ({ route }) => {
                   <Text selectable style={styles.paymentCol}>{paymentDtl.tranType}</Text>
                   <CopyableTouchableOpacity
                     style={styles.viewBtn}
-                    onPress={() => setShowReceipt(true)}
+                    onPress={() => showPaymentReceipt(paymentDtl.id)}
                   >
                     <Text style={styles.viewBtnText}>View</Text>
                   </CopyableTouchableOpacity>
@@ -479,9 +467,9 @@ const Details = ({ route }) => {
         tradeDetails={waterDue}
         id={id}
         fetchAllData={fetchAllData}
-        onShowReceipt={() => {
+        onShowReceipt={payment => {
           setShowPaymentModal(false);
-          setShowReceipt(true);
+          showPaymentReceipt(payment?.tranId);
         }}
       />
 

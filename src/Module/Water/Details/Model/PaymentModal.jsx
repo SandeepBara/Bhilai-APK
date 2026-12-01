@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Modal,
   View,
@@ -27,7 +27,8 @@ export const PaymentModal = ({
   onPaymentSuccess,
 }) => {
   const [payNowModalVisible, setPayNowModalVisible] = useState(false);
-  const [paymentType, setPaymentType] = useState(null);
+  const [paymentType, setPaymentType] = useState('full');
+  const inFlight = useRef(false);
   const [paymentMode, setPaymentMode] = useState(null);
   const [refNo, setRefNo] = useState('');
   const [chequeDate, setChequeDate] = useState(null);
@@ -38,13 +39,13 @@ export const PaymentModal = ({
 
   const paymentTypeData = [
     { label: 'Full Payment', value: 'full' },
-    { label: 'Part Payment', value: 'part' },
   ];
   const paymentModeData = [
     { label: 'Cash', value: 'Cash' },
     { label: 'Cheque', value: 'Cheque' },
     { label: 'DD', value: 'DD' },
-    { label: 'Online', value: 'Online' },
+    { label: 'NEFT', value: 'NEFT' },
+    { label: 'RTGS', value: 'RTGS' },
   ];
 
   const [updatedTradeDetails, setUpdatedTradeDetails] = useState(tradeDetails);
@@ -327,7 +328,7 @@ export const PaymentModal = ({
 
                   if (
                     paymentMode !== 'Cash' &&
-                    (!refNo || !bankName || !branchName)
+                    (!refNo.trim() || !chequeDate || !bankName.trim() || !branchName.trim())
                   ) {
                     Alert.alert(
                       'Validation Error',
@@ -336,11 +337,13 @@ export const PaymentModal = ({
                     return;
                   }
 
+                  if (inFlight.current) return;
+                  inFlight.current = true;
                   setPayNowModalVisible(false);
-                  const paymentResult = await processPayment();
-
-                  if (paymentResult.success) {
-                    console.log('Payment Done:', paymentResult.tranId);
+                  try {
+                    await processPayment();
+                  } finally {
+                    inFlight.current = false;
                   }
                 }}
                 style={styles.confirmButton}

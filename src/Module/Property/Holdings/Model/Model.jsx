@@ -11,6 +11,7 @@ import {
   TextInput,
   Alert,
   ActivityIndicator,
+  Switch,
   Image,
   Dimensions,
   Linking,
@@ -173,6 +174,9 @@ export const ViewDemandModal = ({
   onClose,
   demandlist,
   maindata,
+  includeSwm,
+  loadingDemand,
+  onIncludeSwmChange,
   showPayNow,
   onPayNowPress,
 }) => (
@@ -335,6 +339,18 @@ export const ViewDemandModal = ({
 
               <Text selectable style={styles.sectionHeader}>Main Demand</Text>
               <View style={styles.row}>
+                <Text selectable style={styles.label}>Include SWM</Text>
+                <Switch accessibilityLabel="Include SWM" value={includeSwm}
+                  disabled={loadingDemand} onValueChange={onIncludeSwmChange} />
+              </View>
+              {loadingDemand && <ActivityIndicator accessibilityLabel="Updating payable amount" />}
+              {includeSwm && maindata?.swmPayableAmount != null && (
+                <View style={styles.row}>
+                  <Text selectable style={styles.label}>SWM dues</Text>
+                  <Text selectable style={styles.value}>₹ {maindata.swmPayableAmount}</Text>
+                </View>
+              )}
+              <View style={styles.row}>
                 <Text selectable style={styles.label}>Current Demand:</Text>
                 <Text selectable style={styles.value}>
                   ₹ {maindata?.currentDemandAmount || '0.00'}
@@ -346,22 +362,42 @@ export const ViewDemandModal = ({
                   ₹ {maindata?.arrearDemandAmount || '0.00'}
                 </Text>
               </View>
-
-              <Text selectable style={styles.sectionHeader}>Penalties</Text>
-              <View style={styles.penaltyBox}>
-                <Text selectable>
-                  Late Assessment Penalty: ₹{' '}
-                  {maindata?.lateAssessmentPenalty || '0.00'}
+              <View style={styles.row}>
+                <Text selectable style={styles.label}>Form Fee:</Text>
+                <Text selectable style={styles.value}>
+                  ₹ {maindata?.formFee || '0.00'}
                 </Text>
               </View>
+
+              <Text selectable style={styles.sectionHeader}>Penalties</Text>
               <View style={styles.penaltyBox}>
                 <Text selectable>
                   Monthly Penalty: ₹ {maindata?.monthlyPenalty || '0.00'}
                 </Text>
               </View>
-              <View style={styles.penaltyBox}>
-                <Text selectable>Other Penalty: ₹ {maindata?.otherPenalty || '0.00'}</Text>
-              </View>
+              {/* Other Penalties */}
+              {maindata?.otherPenaltyList?.map((penalty, idx) => (
+                  <View style={styles.penaltyBox}>
+                    <Text selectable>
+                      {penalty?.penaltyType}: ₹ {penalty?.penaltyAmt ?? "-"}
+                    </Text>
+                  </View>
+              ))}
+
+              {/* Additional Tax */}
+              {Array.isArray(maindata?.additionalTaxList) && maindata.additionalTaxList.length > 0 && (
+                <View>
+                  <Text selectable style={[styles.sectionHeader, uiStyles.errorText]}>Additional Tax</Text>
+                  {maindata.additionalTaxList.map((tax, index) => (
+                    <View key={tax.id ?? index} style={[styles.penaltyBox, styles.row]}>
+                      <Text selectable style={styles.label}>{tax.taxType}</Text>
+                      <Text selectable style={styles.value}>
+                        {tax.amount == null ? '—' : `₹ ${tax.amount}`}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              )}
 
               <Text selectable style={styles.sectionHeader}>Rebates</Text>
               <View style={styles.rebateBox}>
@@ -382,11 +418,11 @@ export const ViewDemandModal = ({
                   Total Payable Amount:
                 </Text>
                 <Text selectable style={styles.totalPayableAmount}>
-                  ₹ {maindata?.payableAmount}
+                  ₹ {maindata?.totalPayableAmount ?? maindata?.payableAmount}
                 </Text>
               </View>
 
-              {showPayNow && (
+              {showPayNow && !loadingDemand && Number(maindata?.totalPayableAmount ?? maindata?.payableAmount) > 0 && (
                 <CopyableTouchableOpacity
                   style={styles.payNowButton}
                   onPress={onPayNowPress}
@@ -402,8 +438,11 @@ export const ViewDemandModal = ({
           ) : (
             <View style={{ padding: 20, alignItems: 'center' }}>
               <Text selectable style={{ fontSize: 16, color: '#666' }}>
-                Loading demand data...
+                {loadingDemand ? 'Loading demand data…' : 'Demand data is unavailable.'}
               </Text>
+              <CopyableTouchableOpacity style={styles.closeButton} onPress={onClose}>
+                <Text style={styles.closeButtonText}>Close</Text>
+              </CopyableTouchableOpacity>
             </View>
           )}
         </View>

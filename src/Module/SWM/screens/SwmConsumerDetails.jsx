@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Text, View } from 'react-native';
 import Button from '../../../Components/AppButton';
 import { BluetoothReceiptModal } from '../../../Components/BluetoothReceiptModal';
@@ -8,26 +8,18 @@ import { SwmTable, PaginatedSwmTable } from '../components/SwmTable';
 import { Card, Fields, Page } from '../components/SwmUI';
 import { message, request, rows, useData } from '../swmRequests';
 import { styles } from '../swmStyles';
+import { receiptFields } from '../swmReceiptFields';
 
 const flag = value => [true, 1, '1', 'true'].includes(value);
-
-const receiptFields = (receipt, { money, date }) => [
-  ['Consumer No.', receipt.consumerNo ?? receipt.consumer_no],
-  ['Holding No.', receipt.holdingNo ?? receipt.holding_no],
-  ['Name', receipt.ownerName], ['Address', receipt.address],
-  ['Dues From', date(receipt.fromDate)], ['Dues Upto', date(receipt.uptoDate)],
-  ['Waste Charges', money(receipt.monthlyDemandAmount)], ['Balance Due', money(receipt.dueAmount)],
-];
 
 export default function SwmConsumerDetails({ route, navigation }) {
   const id = route.params?.id;
   const [revision, setRevision] = useState(0);
   const [mode, setMode] = useState(null);
-  const [receiptId, setReceiptId] = useState(null);
   const [generating, setGenerating] = useState(false);
   const generationInFlight = useRef(false);
-  const [query] = useState(() => ({ id }));
-  const result = useData(SWM_DETAILS_API, query, revision);
+  const query = useMemo(() => ({ id }), [id]);
+  const result = useData(SWM_DETAILS_API, query, revision, true);
   const [receiptQuery, setReceiptQuery] = useState(undefined);
   const receipt = useData(SWM_PAYMENT_RECEIPT_API, receiptQuery);
   const record = result?.data;
@@ -38,11 +30,9 @@ export default function SwmConsumerDetails({ route, navigation }) {
   const refresh = () => setRevision(value => value + 1);
   const openReceipt = transactionId => {
     if (transactionId == null) return;
-    setReceiptId(transactionId);
     setReceiptQuery({ id: transactionId });
   };
   const closeReceipt = () => {
-    setReceiptId(null);
     setReceiptQuery(undefined);
   };
 
@@ -75,7 +65,7 @@ export default function SwmConsumerDetails({ route, navigation }) {
         <>
           <Card title="SWM Consumer Details">
             <Fields fields={[
-              ['Consumer No.', record.consumerNo], ['RFID No.', record.rfId], ['Ward No.', record.wardNo],
+              ['Consumer No.', record.consumerNo], ['Ward No.', record.wardNo],
               ['Holding No.', record.holdingNo, record.propertyDetailId ? () =>
                 navigation.push('HoldingDetails', { id: record.propertyDetailId }) : undefined],
               ['House/Flat No.', record.houseNo], ['Address', record.address],
@@ -106,7 +96,7 @@ export default function SwmConsumerDetails({ route, navigation }) {
                 number, entry.tranNo, entry.paymentMode, entry.tranDate, entry.fromDate, entry.uptoDate,
                 entry.requestDemandAmount, entry.demandAmt, entry.penaltyAmt, entry.payableAmt, entry.balance,
                 entry.id == null ? null : (
-                  <Button title="View Receipt" disabled={receiptId != null} onPress={() => openReceipt(entry.id)} />
+                  <Button title="View Receipt" disabled={Boolean(receiptQuery)} onPress={() => openReceipt(entry.id)} />
                 ),
               ]}
             />
@@ -141,7 +131,8 @@ export default function SwmConsumerDetails({ route, navigation }) {
           </Card>
           <View style={styles.actions}>
             <Button title="View Demand" onPress={() => setMode('history')} />
-            {canPay && <Button title="Proceed Payment" onPress={() => setMode('payment')} />}
+            {canPay && <Button title="Proceed Payment" disabled={Boolean(result.refreshing || result.error)}
+              onPress={() => setMode('payment')} />}
             {canGenerate && (
               <Button title="Generate Demand" disabled={generating}
                 onPress={() => Alert.alert('Generate demand?', 'Create demand for this SWM consumer.', [
@@ -155,21 +146,24 @@ export default function SwmConsumerDetails({ route, navigation }) {
         <DemandModal id={id} showTakePayment={mode === 'payment' && canPay} onClose={() => setMode(null)}
           onPaid={transactionId => {
             setMode(null);
+            if (transactionId == null) {
+              Alert.alert('Payment successful', 'Open the receipt from Payment Details when it appears.');
+              return;
+            }
+            openReceipt(transactionId);            
             refresh();
-            openReceipt(transactionId);
-            Alert.alert('Payment successful');
           }} />
       )}
-      {receiptId != null && (
-        receipt?.data ? (
-          <BluetoothReceiptModal visible onClose={closeReceipt} paymentDtls={receipt.data}
-            receiptTitle="Solid Waste User Charge Receipt" previewTitle="SWM Payment Receipt" getFields={receiptFields} />
-        ) : (
-          <Card title="SWM Payment Receipt">
-            {receipt?.error ? <Text selectable accessibilityRole="alert">{receipt.error}</Text> : <ActivityIndicator />}
-            <Button title="Close" onPress={closeReceipt} />
-          </Card>
-        )
+      {receipt?.data && (
+        <BluetoothReceiptModal visible onClose={closeReceipt} paymentDtls={receipt.data}
+          receiptTitle="Solid Waste User Charge Receipt" previewTitle="SWM Payment Receipt" getFields={receiptFields} />
+      )}
+      {receipt?.error && (
+        <Card title="Could not load SWM receipt">
+          <Text selectable accessibilityRole="alert">{receipt.error}</Text>
+          <Button title="Retry" onPress={() => openReceipt(receiptQuery.id)} />
+          <Button title="Close" onPress={closeReceipt} />
+        </Card>
       )}
     </Page>
   );

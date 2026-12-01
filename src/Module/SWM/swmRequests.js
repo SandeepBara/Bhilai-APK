@@ -23,18 +23,28 @@ export async function request(url, body, signal) {
   return data.data;
 }
 
-export function useData(endpoint, body, revision = 0) {
+export function useData(endpoint, body, revision = 0, keepPreviousData = false) {
   const [result, setResult] = useState(null);
   useEffect(() => {
     if (body === undefined) return;
     const controller = new AbortController();
     request(endpoint, body, controller.signal).then(data => {
-      if (!controller.signal.aborted) setResult({ body, revision, data });
+      if (!controller.signal.aborted) setResult({ endpoint, body, revision, data });
     }).catch(error => {
-      if (!controller.signal.aborted) setResult({ body, revision, error: message(error) });
+      if (!controller.signal.aborted) {
+        setResult(previous => {
+          const sameRequest = previous?.endpoint === endpoint && previous?.body === body;
+          const data = keepPreviousData && sameRequest ? previous.data : undefined;
+          return { endpoint, body, revision, data, error: message(error) };
+        });
+      }
     });
     return () => controller.abort();
-  }, [endpoint, body, revision]);
-  return result?.body === body && result?.revision === revision ? result : null;
+  }, [endpoint, body, revision, keepPreviousData]);
+
+  if (result?.endpoint !== endpoint || result.body !== body) return null;
+  if (result.revision === revision) return result;
+  if (keepPreviousData && result.data) return { data: result.data, refreshing: true };
+  return null;
 }
 

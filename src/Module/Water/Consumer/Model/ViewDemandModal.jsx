@@ -91,7 +91,7 @@ export const ViewDemandModal = ({
           </View>
           {takingPayment ? (
             <ScrollView keyboardShouldPersistTaps="handled">
-              <PaymentForm id={id} payableAmount={payableAmount} submitting={submitting}
+              <PaymentForm id={id} due={customerDeuDetails} submitting={submitting}
                 onSubmittingChange={setSubmitting} onCancel={() => setShowPaymentForm(false)}
                 onSuccess={transactionId => {
                   onClose();

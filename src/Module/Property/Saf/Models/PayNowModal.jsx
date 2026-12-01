@@ -40,7 +40,8 @@ export const PayNowModal = ({
     {label: 'DD', value: 'DD'},
     {label: 'Cash', value: 'Cash'},
     {label: 'NEFT', value: 'NEFT'},
-    {label: 'Cheque', value: 'ChEQUE'},
+    {label: 'Cheque', value: 'CHEQUE'},
+    {label: 'RTGS', value: 'RTGS'},
   ];
 
   const handleProceed = () => {
@@ -50,7 +51,7 @@ export const PayNowModal = ({
       return;
     }
 
-    if (paymentMode !== 'Cash' && (!refNo || !bankName || !branchName)) {
+    if (paymentMode !== 'Cash' && (!refNo?.trim() || !chequeDate || !bankName?.trim() || !branchName?.trim())) {
       Alert.alert('Validation Error', 'Please fill all payment details');
       return;
     }

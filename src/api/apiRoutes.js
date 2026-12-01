@@ -8,6 +8,7 @@ export const SHOP_RENT_DETAILS_API = `${shopRentApi}/dtl`;
 export const SHOP_RENT_GENERATE_API = `${shopRentApi}/generate-demand`;
 export const SHOP_RENT_HISTORY_API = `${shopRentApi}/demand-history`;
 export const SHOP_RENT_DUE_API = `${shopRentApi}/due`;
+export const SHOP_RENT_PAY_DUE_API = `${shopRentApi}/pay-due`;
 export const SHOP_RENT_RECEIPT_API = `${shopRentApi}/payment-receipt`;
 
 // Authentication and user profile
@@ -100,6 +101,7 @@ export const SWM_DUE_API = `${BASE_URL}/api/swm/consumer-due`;
 export const SWM_GENERATE_DEMAND_API = `${BASE_URL}/api/swm/generate-demand`;
 export const SWM_PAY_DUE_API = `${BASE_URL}/api/swm/pay-due`;
 export const SWM_PAYMENT_RECEIPT_API = `${BASE_URL}/api/swm/payment-receipt`;
+export const SWM_BULK_PAYMENT_RECEIPT_API = `${BASE_URL}/api/swm/bulk-payment-receipt`;
 export const SWM_MASTER_DATA_API = `${BASE_URL}/api/swm/get-master-data`;
 export const SWM_SUBCATEGORY_LIST_API = `${BASE_URL}/api/swm/master/sub-category-list`;
 export const SWM_RATE_API = `${BASE_URL}/api/swm/get-rate`;
