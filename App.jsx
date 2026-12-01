@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AlertNotificationRoot } from 'react-native-alert-notification';
@@ -7,6 +7,8 @@ import { MasterDataProvider } from './src/Context/MasterDataContext';
 import Toast from 'react-native-toast-message';
 import { toastConfig } from './src/utils/toastConfig';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import useIdleLogout from './src/utils/useIdleLogout';
+import IdleLogoutWarning from './src/Components/IdleLogoutWarning';
 
 import { propertyRoutes } from './src/Module/Property/PropertyRoutes';
 
@@ -33,6 +35,9 @@ const Stack = createNativeStackNavigator();
 const App = () => {
   const [initialRoute, setInitialRoute] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const navigationRef = useNavigationContainerRef();
+  const { syncIdleTimer, recordActivity, secondsLeft, staySignedIn } =
+    useIdleLogout(navigationRef);
 
   useEffect(() => {
     const checkToken = async () => {
@@ -62,10 +67,18 @@ const App = () => {
   if (isLoading || !initialRoute) return null;
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView
+      style={{ flex: 1 }}
+      onTouchStart={recordActivity}
+      onTouchEnd={recordActivity}
+    >
       <MasterDataProvider>
         <AlertNotificationRoot>
-          <NavigationContainer>
+          <NavigationContainer
+            ref={navigationRef}
+            onReady={syncIdleTimer}
+            onStateChange={syncIdleTimer}
+          >
             <Stack.Navigator
               initialRouteName={initialRoute}
               screenOptions={{ headerShown: false }}
@@ -98,6 +111,8 @@ const App = () => {
           </NavigationContainer>
         </AlertNotificationRoot>
       </MasterDataProvider>
+
+      <IdleLogoutWarning secondsLeft={secondsLeft} onStay={staySignedIn} />
 
       {/* Toast notification */}
       <Toast
