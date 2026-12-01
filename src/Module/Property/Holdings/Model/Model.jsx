@@ -865,7 +865,6 @@ const styles = StyleSheet.create({
   totalPayableBox: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    backgroundColor: '#fff3cd',
     padding: 10,
     marginTop: 10,
   },

@@ -21,6 +21,8 @@ export default function usePaymentForm({ payable, saving, onSubmit, disabled }) 
   const nonCash = Boolean(form.paymentMode && form.paymentMode !== 'CASH');
   const partial = form.paymentType === 'PART';
   const unavailable = disabled || !Number.isFinite(payable) || payable <= 0;
+  console.log("unavailable",unavailable);
+  console.log("disabled",disabled);
   const update = (key, value) => setForm(previous => ({ ...previous, [key]: value }));
 
   const confirm = () => {

@@ -13,6 +13,7 @@ import { propertyRoutes } from './src/Module/Property/PropertyRoutes';
 import { waterRoutes } from './src/Module/Water/WaterRoutes';
 import { swmRoutes } from './src/Module/SWM/SwmRoutes';
 import { shopRentRoutes } from './src/Module/ShopRent/ShopRentRoutes';
+import { leaseRentRoutes } from './src/Module/LeaseRent/LeaseRentRoutes';
 
 // Dashboard
 import DashBoard from './src/Screen/DashBoard';
@@ -78,7 +79,7 @@ const App = () => {
                 <Stack.Screen key={name} name={name} component={component} />
               ))}
               <Stack.Screen name="ForgotPassword" component={ForgotPassword} />
-              {[...waterRoutes, ...swmRoutes, ...shopRentRoutes].map(({ name, component }) => (
+              {[...waterRoutes, ...swmRoutes, ...shopRentRoutes, ...leaseRentRoutes].map(({ name, component }) => (
                 <Stack.Screen key={name} name={name} component={component} />
               ))}
 

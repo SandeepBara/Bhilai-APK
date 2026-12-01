@@ -306,7 +306,6 @@ export const sharedStyles = StyleSheet.create({
     marginBottom: 20,
   },
   paymentDetailsContainer: {
-    backgroundColor: '#f8f9fa',
     borderRadius: 8,
     padding: 15,
     marginBottom: 20,
@@ -353,7 +352,6 @@ export const sharedStyles = StyleSheet.create({
     color: '#333',
   },
   totalPayableContainer: {
-    backgroundColor: '#fef3c7',
     padding: 12,
     borderRadius: 6,
     flexDirection: 'row',

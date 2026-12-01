@@ -11,6 +11,15 @@ export const SHOP_RENT_DUE_API = `${shopRentApi}/due`;
 export const SHOP_RENT_PAY_DUE_API = `${shopRentApi}/pay-due`;
 export const SHOP_RENT_RECEIPT_API = `${shopRentApi}/payment-receipt`;
 
+const leaseRentApi = `${BASE_URL}/api/lease`;
+export const LEASE_RENT_MASTER_API = `${leaseRentApi}/get-master-data`;
+export const LEASE_RENT_SEARCH_API = `${leaseRentApi}/search`;
+export const LEASE_RENT_DETAILS_API = `${leaseRentApi}/dtl`;
+export const LEASE_RENT_HISTORY_API = `${leaseRentApi}/demand-history`;
+export const LEASE_RENT_DUE_API = `${leaseRentApi}/due`;
+export const LEASE_RENT_PAY_API = `${leaseRentApi}/pay-due`;
+export const LEASE_RENT_RECEIPT_API = `${leaseRentApi}/payment-receipt`;
+
 // Authentication and user profile
 export const LOGIN_API = `${BASE_URL}/api/login`;
 

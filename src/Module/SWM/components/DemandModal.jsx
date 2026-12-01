@@ -1,8 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Modal, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Dropdown } from 'react-native-element-dropdown';
 import Button from '../../../Components/AppButton';
+import PageSizePicker from '../../../Components/PageSizePicker';
 import { CopyableTouchableOpacity } from '../../../Components/CopyableControl';
 import { SWM_DUE_API, SWM_PAY_DUE_API } from '../../../api/apiRoutes';
 import SwmPaymentForm from './SwmPaymentForm';
@@ -10,7 +10,6 @@ import { SwmTable } from './SwmTable';
 import { message, request, rows, useData } from '../swmRequests';
 import { styles } from '../swmStyles';
 
-const demandPageSizes = [5, 10, 15, 50, 100, 500, 1000].map(value => ({ label: String(value), value }));
 const demandDate = value => typeof value === 'string'
   ? value.replace(/^(\d{4})-(\d{2})-(\d{2})(?:[T ].*)?$/, '$3/$2/$1')
   : value;
@@ -100,14 +99,11 @@ export default function DemandModal({ id, showTakePayment = false, onClose, onPa
               <>
                 <View style={styles.demandTablePanel}>
                   <View style={styles.demandPageSize}>
-                    <Text selectable>Show</Text>
-                    <Dropdown accessibilityLabel="Items per page" style={styles.demandPageInput}
-                      data={demandPageSizes} labelField="label" valueField="value" value={pageSize}
-                      onChange={item => {
-                        setPageSize(item.value);
+                    <PageSizePicker value={pageSize}
+                      onChange={size => {
+                        setPageSize(size);
                         setPage(1);
                       }} />
-                    <Text selectable>items</Text>
                   </View>
                   <SwmTable
                     columns={[

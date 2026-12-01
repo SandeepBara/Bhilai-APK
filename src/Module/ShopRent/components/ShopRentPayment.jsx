@@ -1,11 +1,11 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Alert, Modal, ScrollView, StyleSheet, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Alert, Text } from 'react-native';
 import Button from '../../../Components/AppButton';
 import ShopRentPaymentForm from './ShopRentPaymentForm';
 import { SHOP_RENT_DUE_API, SHOP_RENT_PAY_DUE_API } from '../../../api/apiRoutes';
 import { Panel, Result, ShopPagination, ShopTable, Values } from './ShopRentUI';
-import { uiColors, uiStyles } from '../../../style/theme';
+import { uiStyles } from '../../../style/theme';
+import RentPopup from '../../../Components/RentPopup';
 import { errorMessage, list, shopRentRequest, useShopRentData } from '../shopRentRequests';
 
 const demandColumns = [
@@ -55,53 +55,38 @@ export default function ShopRentPayment({ id, onClose, onPaid }) {
   };
 
   return (
-    <Modal visible transparent onRequestClose={close} animationType="fade">
-      <SafeAreaView style={styles.overlay}>
-        <ScrollView style={styles.popup} keyboardShouldPersistTaps="handled">
-          <Panel title={showForm ? 'Make Shop Rent Payment' : 'View Shop Rent Demand'}>
-            <Result result={result} onRetry={() => setRevision(value => value + 1)}>
-              {due => {
-                if (showForm) {
-                  return <ShopRentPaymentForm id={id} due={due} saving={saving} onCancel={close} onSubmit={submit} />;
-                }
-                const demands = list(due.demandList);
-                const total = demands.length;
-                const lastPage = Math.max(1, Math.ceil(total / pageSize));
-                const page = Math.min(requestedPage, lastPage);
-                const offset = (page - 1) * pageSize;
-                const pending = [false, 0, '0', 'false'].includes(due.lastPaymentClear);
-                return (
+    <RentPopup onClose={close}>
+      <Panel title={showForm ? 'Make Shop Rent Payment' : 'View Shop Rent Demand'}>
+        <Result result={result} onRetry={() => setRevision(value => value + 1)}>
+          {due => {
+            if (showForm) {
+              return <ShopRentPaymentForm id={id} due={due} saving={saving} onCancel={close} onSubmit={submit} />;
+            }
+            const demands = list(due.demandList);
+            const total = demands.length;
+            const lastPage = Math.max(1, Math.ceil(total / pageSize));
+            const page = Math.min(requestedPage, lastPage);
+            const offset = (page - 1) * pageSize;
+            const pending = [false, 0, '0', 'false'].includes(due.lastPaymentClear);
+            return (
+              <>
+                {total > 0 && (
                   <>
-                    {total > 0 && (
-                      <>
-                        <ShopTable columns={demandColumns} rows={demands.slice(offset, offset + pageSize)} />
-                        <ShopPagination data={{ lastPage, total }} page={page} setPage={setPage} />
-                      </>
-                    )}
-                    <Values data={due} fields={demandTotals} />
-                    {pending && <Text selectable style={uiStyles.text}>Wait for the previous payment to clear.</Text>}
-                    {!pending && Number(due.payableAmount) > 0 && (
-                      <Button title="Pay Now" onPress={() => setShowForm(true)} />
-                    )}
+                    <ShopTable columns={demandColumns} rows={demands.slice(offset, offset + pageSize)} />
+                    <ShopPagination data={{ lastPage, total }} page={page} setPage={setPage} />
                   </>
-                );
-              }}
-            </Result>
-            {!showForm && <Button title="Close" onPress={close} />}
-          </Panel>
-        </ScrollView>
-      </SafeAreaView>
-    </Modal>
+                )}
+                <Values data={due} fields={demandTotals} />
+                {pending && <Text selectable style={uiStyles.text}>Wait for the previous payment to clear.</Text>}
+                {!pending && Number(due.payableAmount) > 0 && (
+                  <Button title="Pay Now" onPress={() => setShowForm(true)} />
+                )}
+              </>
+            );
+          }}
+        </Result>
+        {!showForm && <Button title="Close" onPress={close} />}
+      </Panel>
+    </RentPopup>
   );
 }
-
-const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 12,
-    backgroundColor: 'rgba(0, 0, 0, 0.48)',
-  },
-  popup: { flexGrow: 0, width: '100%', maxWidth: 520, maxHeight: '92%', backgroundColor: uiColors.surface, borderRadius: 10 },
-});

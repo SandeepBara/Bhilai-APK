@@ -45,7 +45,7 @@ const date = value => typeof value === 'string'
   ? value.replace(/^(\d{4})-(\d{2})-(\d{2})(?:[T ].*)?$/, '$3-$2-$1')
   : value;
 
-function formatReceipt(receipt, title, getFields) {
+function formatReceipt(receipt, title, getFields, demand) {
   const field = (label, value) => {
     const prefix = label.padEnd(15) + ': ';
     const [first, ...rest] = wrap(value, WIDTH - prefix.length);
@@ -57,15 +57,17 @@ function formatReceipt(receipt, title, getFields) {
   return [
     ...wrap(receipt.ulbDtl?.ulbName || 'BHILAI MUNICIPAL CORPORATION').map(center),
     center('Citizen Copy'),
-    center(title),
+    ...wrap(title).map(center),
     divider,
-    ...field('Date', date(receipt.tranDate)),
-    ...field('Transaction No.', receipt.tranNo),
-    ...field('Payment Mode', receipt.paymentMode),
+    ...field('Date', date(demand ? receipt.date ?? receipt.printingDate : receipt.tranDate)),
+    ...(demand ? [center('Demand notice only')] : [
+      ...field('Transaction No.', receipt.tranNo),
+      ...field('Payment Mode', receipt.paymentMode),
+    ]),
     ...field('Ward No.', receipt.wardNo),
     ...getFields(receipt, { money, date }).flatMap(([label, value]) => field(label, value)),
     divider,
-    ...field('Amount Paid', money(receipt.amount)),
+    ...field(demand ? 'Amount Due' : 'Amount Paid', money(demand ? receipt.payableAmount : receipt.amount)),
     divider,
     'Signature',
     ...(collector?.name ? field('TC Name', collector.name) : []),
@@ -120,7 +122,7 @@ async function imageRaster(uri, maxWidth, maxHeight) {
   }
 }
 
-export function BluetoothReceiptModal({ visible, onClose, paymentDtls, receiptTitle, previewTitle, getFields }) {
+export function BluetoothReceiptModal({ visible, onClose, paymentDtls, receiptTitle, previewTitle, getFields, demand = false }) {
   const {
     bluetoothDevices, pairedDevices, connectedDevice, scanning, connecting,
     printing, scanForDevices, connectToPrinter, unpairPrinter, printBuffer,
@@ -165,7 +167,8 @@ export function BluetoothReceiptModal({ visible, onClose, paymentDtls, receiptTi
     if (address) printerMap.set(address, device);
   }
 
-  const receipt = paymentDtls?.tranNo ? formatReceipt(paymentDtls, receiptTitle, getFields) : '';
+  const hasReceipt = Boolean(demand ? paymentDtls : paymentDtls?.tranNo);
+  const receipt = hasReceipt ? formatReceipt(paymentDtls, receiptTitle, getFields, demand) : '';
   const printReceipt = async () => {
     if (!receipt || requestInFlight.current) return;
     requestInFlight.current = true;
