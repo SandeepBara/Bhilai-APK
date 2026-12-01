@@ -21,7 +21,7 @@ export async function shopRentRequest(url, body, signal) {
   return data.data;
 }
 
-export function useShopRentData(url, body, revision = 0) {
+export function useShopRentData(url, body, revision = 0, keepPreviousData = false) {
   const [result, setResult] = useState(null);
   useEffect(() => {
     if (!body) return;
@@ -29,9 +29,18 @@ export function useShopRentData(url, body, revision = 0) {
     shopRentRequest(url, body, controller.signal).then(data => {
       if (!controller.signal.aborted) setResult({ url, body, revision, data });
     }).catch(error => {
-      if (!controller.signal.aborted) setResult({ url, body, revision, error: errorMessage(error) });
+      if (!controller.signal.aborted) {
+        setResult(previous => {
+          const sameRequest = previous?.url === url && previous?.body === body;
+          const data = keepPreviousData && sameRequest ? previous.data : undefined;
+          return { url, body, revision, data, error: errorMessage(error) };
+        });
+      }
     });
     return () => controller.abort();
-  }, [url, body, revision]);
-  return result?.url === url && result?.body === body && result?.revision === revision ? result : null;
+  }, [url, body, revision, keepPreviousData]);
+  if (result?.url !== url || result.body !== body) return null;
+  if (result.revision === revision) return result;
+  if (keepPreviousData && result.data) return { data: result.data, refreshing: true };
+  return null;
 }

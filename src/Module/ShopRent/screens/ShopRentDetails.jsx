@@ -16,7 +16,8 @@ export default function ShopRentDetails({ route, navigation }) {
   const [saving, setSaving] = useState(false);
   const [showPayment, setShowPayment] = useState(false);
   const busy = useRef(false);
-  const result = useShopRentData(SHOP_RENT_DETAILS_API, body, revision);
+  const result = useShopRentData(SHOP_RENT_DETAILS_API, body, revision, true);
+  const refresh = () => setRevision(value => value + 1);
 
   const generate = () => Alert.alert('Generate Demand', 'Generate demand for this shop?', [
     { text: 'Cancel', style: 'cancel' },
@@ -26,7 +27,7 @@ export default function ShopRentDetails({ route, navigation }) {
       setSaving(true);
       try {
         await shopRentRequest(SHOP_RENT_GENERATE_API, body);
-        setRevision(value => value + 1);
+        refresh();
         Alert.alert('Demand Generated');
       } catch (error) {
         Alert.alert('Generate Demand', errorMessage(error));
@@ -39,8 +40,14 @@ export default function ShopRentDetails({ route, navigation }) {
 
   return (
     <ShopPage title="Shop Details">
-      <Result result={result}>{shop => (
+      <Result result={result?.data ? { data: result.data } : result} onRetry={refresh}>{shop => (
         <>
+          {result.error && (
+            <Panel>
+              <Text selectable accessibilityRole="alert" style={uiStyles.errorText}>{result.error}</Text>
+              <Button title="Retry" onPress={refresh} />
+            </Panel>
+          )}
           <Panel title="Shop Information">
             {isTrue(shop.lockStatus) && <Text selectable style={uiStyles.errorText}>Shop Deactivated</Text>}
             <Values data={shop} fields={shopFields} />
@@ -70,7 +77,8 @@ export default function ShopRentDetails({ route, navigation }) {
             )}
             <Button title="View Demand History" onPress={() => navigation.navigate('ShopRentHistory', { id })} />
             {!isTrue(shop.lockStatus) && isTrue(shop.userPermission?.canTakePayment ?? true) && (
-              <Button title="Make Payment" onPress={() => setShowPayment(true)} />
+              <Button title="Make Payment" disabled={Boolean(result.refreshing || result.error)}
+                onPress={() => setShowPayment(true)} />
             )}
             {!isTrue(shop.lockStatus) && isTrue(shop.userPermission?.canGenerateDemand ?? true) && (
               <Button title={saving ? 'Generating…' : 'Generate Demand'} disabled={saving} onPress={generate} />
@@ -79,7 +87,7 @@ export default function ShopRentDetails({ route, navigation }) {
           {showPayment && (
             <ShopRentPayment id={id} onClose={() => setShowPayment(false)} onPaid={receiptId => {
               setShowPayment(false);
-              setRevision(value => value + 1);
+              refresh();
               if (receiptId != null) navigation.navigate('ShopRentReceipt', { id: receiptId });
               else Alert.alert('Payment successful');
             }} />

@@ -26,7 +26,7 @@ export default function ShopRentSearch({ navigation }) {
   };
 
   return (
-    <ShopPage title="Search Shop Renter">
+    <ShopPage >
       <Result result={master} onRetry={() => setMasterRevision(value => value + 1)}>{data => (
         <Panel title="Search Filters">
           <Choice label="Ward No." labelKey="wardNo" value={ward} onChange={setWard}

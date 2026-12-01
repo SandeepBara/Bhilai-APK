@@ -12,7 +12,7 @@ import { list } from '../shopRentRequests';
 export function ShopPage({ title, children }) {
   return (
     <SafeAreaView edges={['bottom']} style={styles.page}>
-      <HeaderNavigation title={title} />
+      <HeaderNavigation  />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {children}
       </ScrollView>
