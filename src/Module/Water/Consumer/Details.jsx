@@ -113,8 +113,11 @@ export default function Details({ route, navigation }) {
   const actionRequest = useRef(null);
 
   useEffect(() => {
-    const controller = new AbortController();
     setConsumer(null);
+  }, [id]);
+
+  useEffect(() => {
+    const controller = new AbortController();
     setError('');
     setBusy(false);
     if (id == null) {
@@ -157,7 +160,6 @@ export default function Details({ route, navigation }) {
   const permission = consumer?.userPermission;
   const canTakePayment = enabled(permission?.canTakePayment);
   const canGenerateDemand = enabled(permission?.canGenerateDemand) && hasId(consumer?.meterStatusId);
-  const canViewApplication = hasId(consumer?.applicationId);
 
   async function openAction(type, endpoint, recordId) {
     if (type === 'payment' && !canTakePayment) return;
@@ -271,11 +273,6 @@ export default function Details({ route, navigation }) {
               {canGenerateDemand && (
                 <Action propertyStyle title="Generate Demand" disabled={busy} onPress={() => setModal('generate')} />
               )}
-              {canViewApplication && (
-                <Action propertyStyle title="View Application" onPress={() =>
-                  navigation.push('WaterDetails', { id: consumer.applicationId })
-                } />
-              )}
             </View>
             {busy && <ActivityIndicator accessibilityLabel="Loading action" />}
           </>
@@ -288,8 +285,8 @@ export default function Details({ route, navigation }) {
           showTakePayment={modal === 'payment' && canTakePayment}
           customerDue={list(due?.demandList)} customerDeuDetails={due}
           onPaymentSuccess={transactionId => {
-            setRevision(value => value + 1);
             if (hasId(transactionId)) setNewTransactionId(transactionId);
+            setRevision(value => value + 1);
           }}
         />
       )}

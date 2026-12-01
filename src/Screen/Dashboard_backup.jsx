@@ -122,14 +122,6 @@ const DashBoard = ({ navigation }) => {
         onPress={() => navigation.navigate('ApplyAssessmentComponentized')}
       />
       <Button
-        title="ApplyWaterConnection (ApplyWaterConnection)"
-        onPress={() => navigation.navigate('ApplyWaterConnection')}
-      />
-      <Button
-        title="Apply Water Connection"
-        onPress={() => navigation.navigate('ApplyWaterConnection')}
-      />
-      <Button
         title="WaterBillScreen (WaterBillScreen)"
         onPress={() => navigation.navigate('WaterBillScreen')}
       />

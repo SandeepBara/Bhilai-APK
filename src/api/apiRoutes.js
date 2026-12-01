@@ -64,25 +64,6 @@ export const PROPERTY_PAYMENT_MODE_SUMMARY_API = `${BASE_URL}/api/property/repor
 
 export const PROPERTY_PAYMENT_MODE_API = `${BASE_URL}/api/property/report/payment-mode`;
 
-// Water applications
-export const Water_Api = `${BASE_URL}/api/water/app`;
-
-export const WATER_APPLICATION_SEARCH_API = `${Water_Api}/search`;
-export const WATER_APPLICATION_DETAILS_API = `${Water_Api}/dtl`;
-export const WATER_APPLICATION_DUE_API = `${Water_Api}/due`;
-export const WATER_APPLICATION_PAY_DEMAND_API = `${Water_Api}/pay-demand`;
-export const WATER_APPLICATION_PAYMENT_RECEIPT_API = `${Water_Api}/payment-receipt`;
-export const WATER_APPLICATION_DOCUMENTS_API = `${Water_Api}/get-uploaded-doc-list`;
-export const WATER_APPLICATION_POST_NEXT_API = `${Water_Api}/post-next`;
-export const WATER_APPLICATION_MASTER_DATA_API = `${Water_Api}/master-data`;
-export const WATER_APPLICATION_TEST_REQUEST_API = `${Water_Api}/test-request`;
-export const WATER_APPLICATION_APPLY_API = `${Water_Api}/apply-connection`;
-export const WATER_APPLICATION_REVIEW_TAX_API = `${Water_Api}/review-tax`;
-export const WATER_APPLICATION_INBOX_API = `${Water_Api}/inbox`;
-export const WATER_APPLICATION_FIELD_VERIFICATION_API = `${Water_Api}/field-verification`;
-export const WATER_APPLICATION_GET_FIELD_VERIFICATION_API = `${Water_Api}/get-field-verification`;
-export const WATER_APPLICATION_FIELD_VERIFICATION_DETAILS_API = `${Water_Api}/field-verification-dtl`;
-
 // Water consumers
 export const WATER_CONSUMER_DETAILS_API = `${BASE_URL}/api/water/consumer/dtl`;
 export const WATER_CONSUMER_SEARCH_API = `${BASE_URL}/api/water/consumer/search`;

@@ -27,7 +27,8 @@ export const ViewDemandModal = ({
   const [showPaymentForm, setShowPaymentForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const payableAmount = customerDeuDetails?.payableAmount;
-  const canTakePayment = showTakePayment && id != null && Number(payableAmount) > 0;
+  const paymentPending = [false, 0, '0', 'false'].includes(customerDeuDetails?.lastPaymentClear);
+  const canTakePayment = showTakePayment && !paymentPending && id != null && Number(payableAmount) > 0;
   const takingPayment = canTakePayment && showPaymentForm;
   const close = () => {
     if (!submitting) onClose();
@@ -79,6 +80,31 @@ export const ViewDemandModal = ({
     </View>
   );
 
+  if (takingPayment) {
+    const closePayment = () => {
+      if (!submitting) setShowPaymentForm(false);
+    };
+    return (
+      <Modal visible={visible} transparent animationType="fade" onRequestClose={closePayment}>
+        <SafeAreaView style={sharedStyles.overlay}>
+          <View style={sharedStyles.modalContent}>
+            <View style={styles.header}>
+              <Text selectable accessibilityRole="header" style={styles.title}>Make Water Payment</Text>
+            </View>
+            <ScrollView keyboardShouldPersistTaps="handled">
+              <PaymentForm id={id} due={customerDeuDetails} submitting={submitting}
+                onSubmittingChange={setSubmitting} onCancel={closePayment}
+                onSuccess={transactionId => {
+                  onClose();
+                  onPaymentSuccess?.(transactionId);
+                }} />
+            </ScrollView>
+          </View>
+        </SafeAreaView>
+      </Modal>
+    );
+  }
+
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
       <SafeAreaView style={sharedStyles.overlay}>
@@ -89,16 +115,6 @@ export const ViewDemandModal = ({
               <Text style={styles.closeText}>Close</Text>
             </CopyableTouchableOpacity>
           </View>
-          {takingPayment ? (
-            <ScrollView keyboardShouldPersistTaps="handled">
-              <PaymentForm id={id} due={customerDeuDetails} submitting={submitting}
-                onSubmittingChange={setSubmitting} onCancel={() => setShowPaymentForm(false)}
-                onSuccess={transactionId => {
-                  onClose();
-                  onPaymentSuccess?.(transactionId);
-                }} />
-            </ScrollView>
-          ) : (
             <ScrollView ref={scrollRef} nestedScrollEnabled>
               {/* Table Section */}
               <ScrollView horizontal showsHorizontalScrollIndicator>
@@ -193,14 +209,16 @@ export const ViewDemandModal = ({
                   </View>
                 </View>
               </View>
+              {showTakePayment && paymentPending && (
+                <Text selectable>Wait for the previous payment to clear.</Text>
+              )}
               {canTakePayment && (
                 <CopyableTouchableOpacity accessibilityRole="button" style={styles.takePayment}
                   onPress={() => setShowPaymentForm(true)}>
-                  <Text style={styles.closeText}>Take Payment</Text>
+                  <Text style={styles.closeText}>Pay Now</Text>
                 </CopyableTouchableOpacity>
               )}
             </ScrollView>
-          )}
         </View>
       </SafeAreaView>
     </Modal>

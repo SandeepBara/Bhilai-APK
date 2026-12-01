@@ -41,10 +41,21 @@ const tradeRoutes = new Set([
   'amedmentsummery',
 ]);
 
-const removeTradeMenuItems = items =>
+const waterApplicationRoutes = new Set([
+  'applywaterconnection',
+  'searchwater',
+  'submitapply',
+  'myinput',
+  'waterdetails',
+  'waterinbox',
+  'watersurvey',
+  'submitsurey',
+]);
+
+const removeUnavailableMenuItems = items =>
   items.flatMap(item => {
     const url = String(item.url ?? '').trim().toLowerCase();
-    if (/\btrade\b/i.test(item.name) || tradeRoutes.has(url)) {
+    if (/\btrade\b/i.test(item.name) || tradeRoutes.has(url) || waterApplicationRoutes.has(url)) {
       return [];
     }
 
@@ -52,7 +63,7 @@ const removeTradeMenuItems = items =>
       return [item];
     }
 
-    const children = removeTradeMenuItems(item.children);
+    const children = removeUnavailableMenuItems(item.children);
     return children.length ? [{ ...item, children }] : [];
   });
 
@@ -65,7 +76,7 @@ const MenuTreeScreen = () => {
       try {
         const userDetails = await getUserDetails();
         if (userDetails && userDetails?.menuTree) {
-          setMenuStack([removeTradeMenuItems(userDetails.menuTree)]);
+          setMenuStack([removeUnavailableMenuItems(userDetails.menuTree)]);
         }
       } catch (err) {
         console.log('Error fetching menu:', err);

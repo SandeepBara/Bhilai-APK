@@ -15,13 +15,15 @@ export function PaymentForm({ id, due, submitting, onSubmittingChange, onCancel,
     try {
       const token = await getToken();
       if (!token) throw new Error('Please sign in again.');
-      const { data } = await axios.post(WATER_CONSUMER_PAY_DUE_API, { id, ...payment }, {
+      const { data } = await axios.post(WATER_CONSUMER_PAY_DUE_API, { id, ...payment, paymentType: 'FULL' }, {
         headers: { Authorization: 'Bearer ' + token },
       });
       if (data?.status !== true) throw new Error(data?.message || 'Please try again.');
 
       onSuccess(data.data?.tranId);
-      Alert.alert('Success', data.message || 'Payment successful.');
+      if (data.data?.tranId == null) {
+        Alert.alert('Payment successful', 'Open the receipt from Payment Details when it appears.');
+      }
     } catch (error) {
       Alert.alert('Payment failed', error.response?.data?.message || error.message);
     } finally {
