@@ -14,11 +14,12 @@ import { usrProfileApi } from '../api/apiRoutes';
 import { getToken } from '../utils/auth';
 import Colors from '../Module/Constants/Colors';
 import HeaderNavigation from '../Components/HeaderNavigation';
+import Button from '../Components/AppButton';
 import FooterSection from '../Screen/FooterSection';
 import back_15 from '../assets/back_15.jpg';
 import { uiStyles } from '../style/theme';
 
-const ProfilePage = () => {
+const ProfilePage = ({ navigation }) => {
   const [userData, setUserData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -117,6 +118,8 @@ const ProfilePage = () => {
               {new Date(userData.createdAt).toLocaleDateString()}
             </Text>
           </View>
+
+          <Button title="Change Password" onPress={() => navigation.navigate('ChangePassword')} />
         </View>
       </ScrollView>
       <FooterSection />

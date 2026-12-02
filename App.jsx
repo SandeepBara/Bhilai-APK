@@ -29,6 +29,7 @@ import ForgotPassword from './src/Screen/ForgetPassword';
 
 // Profile
 import ProfilePage from './src/Screen/ProfilePage';
+import ChangePassword from './src/Screen/ChangePassword';
 import CollectionReport from './src/Screen/CollectionReport';
 import Sidebar from './src/Screen/Sidebar';
 
@@ -106,6 +107,11 @@ const App = () => {
 
 
               <Stack.Screen name="ProfilePage" component={ProfilePage} />
+              <Stack.Screen
+                name="ChangePassword"
+                component={ChangePassword}
+                options={{ presentation: 'transparentModal', animation: 'none' }}
+              />
               <Stack.Screen
                 name="CollectionReport"
                 component={CollectionReport}
