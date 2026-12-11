@@ -23,6 +23,8 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
 import HeaderNavigation from '../../../Components/HeaderNavigation';
 import HoldingPaymentForm from './Models/HoldingPaymentForm';
+import PropertyLocation from './HoldingContactEdits';
+import OwnerMobileCell from '../../../Components/OwnerMobileCell';
 import {
   PayNowModal,
   ViewDemandModal,
@@ -34,6 +36,7 @@ import {
 import { getToken } from '../../../utils/auth';
 import {
   HOLDING_DETAILS_API,
+  HOLDING_EDIT_OWNER_MOBILE_API,
   HOLDING_DEMAND_API,
   HOLDING_PAYMENT_RECEIPT_API,
   HOLDING_PAY_DEMAND_API,
@@ -42,7 +45,7 @@ import { CopyableText, CopyableTouchableOpacity } from '../../../Components/Copy
 import { uiStyles } from '../../../style/theme';
 const yesNo = value => [true, 1, '1', 'true'].includes(value) ? 'Yes' : 'No';
 
-function HoldingFields({ title, fields, notice }) {
+function HoldingFields({ title, fields, notice, children }) {
   return (
     <View style={styles.card}>
       <Text selectable style={styles.heading}>{title}</Text>
@@ -55,6 +58,7 @@ function HoldingFields({ title, fields, notice }) {
           </CopyableText>
         </View>
       ))}
+      {children}
     </View>
   );
 }
@@ -69,14 +73,22 @@ function HoldingTable({ title, columns, rows, note }) {
           <View>
             <View style={[styles.tableRow, styles.tableHeader]}>
               {columns.map(column => (
-                <Text selectable key={column} style={[styles.tableCell, styles.headerText]}>{column}</Text>
+                <Text selectable key={column} style={[
+                  styles.tableCell, column === 'Mobile' && styles.mobileCell, styles.headerText,
+                ]}>{column}</Text>
               ))}
             </View>
             {rows.map((row, index) => (
               <View key={index} style={styles.tableRow}>
-                {row.map((value, column) => (
-                  <Text selectable key={columns[column]} style={styles.tableCell}>{value ?? 'NA'}</Text>
-                ))}
+                {row.map((value, column) => {
+                  const label = columns[column];
+                  const cellStyle = [styles.tableCell, label === 'Mobile' && styles.mobileCell];
+                  return React.isValidElement(value) ? (
+                    <View key={label} style={cellStyle}>{value}</View>
+                  ) : (
+                    <Text selectable key={label} style={cellStyle}>{value ?? 'NA'}</Text>
+                  );
+                })}
               </View>
             ))}
           </View>
@@ -122,6 +134,7 @@ const HoldingDetails = ({ route, navigation }) => {
   const [paying, setPaying] = useState(false);
   const paymentInFlight = useRef(false);
   const [paymentRevision, setPaymentRevision] = useState(0);
+  const [detailsRevision, setDetailsRevision] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
   const [selectedData, setSelectedData] = useState(null);
   const [visible, setVisible] = useState(false);
@@ -174,7 +187,7 @@ const HoldingDetails = ({ route, navigation }) => {
     if (id) {
       fetchSafDetails();
     }
-  }, [id, token, paymentRevision]);
+  }, [id, token, paymentRevision, detailsRevision]);
 
   useEffect(() => {
     const loadToken = async () => {
@@ -383,13 +396,22 @@ const HoldingDetails = ({ route, navigation }) => {
             ...(safData?.assessmentType?.toLowerCase() === 'mutation' ? []
               : [['Road Type', safData?.roadType]]),
           ]}
-        />
+        >
+          <PropertyLocation
+            key={safData?.id}
+            holding={safData}
+            token={token}
+            editable={Boolean(safData?.id && token) && !isLocked}
+            onSaved={() => setDetailsRevision(revision => revision + 1)}
+          />
+        </HoldingFields>
         <HoldingTable title="Owner Details"
           columns={['SL', 'Owner', 'Guardian', 'Relation', 'Mobile', 'Email', 'Aadhar No',
             'PAN No', 'Gender', 'Dob', 'Armed Force', 'Specially Abled']}
           rows={ownerList.map((owner, index) => [
             index + 1, owner.ownerName, owner.guardianName, owner.relationType,
-            owner.mobileNo, owner.email, owner.aadharNo, owner.panNo, owner.gender,
+            <OwnerMobileCell key={`${safData?.id}:${owner.id}`} owner={owner} record={safData} endpoint={HOLDING_EDIT_OWNER_MOBILE_API} source="property" />,
+            owner.email, owner.aadharNo, owner.panNo, owner.gender,
             owner.dob, yesNo(owner.isArmedForce).toUpperCase(),
             yesNo(owner.isSpeciallyAbled).toUpperCase(),
           ])}
@@ -720,6 +742,7 @@ const styles = StyleSheet.create({
     borderRightWidth: 0.5,
     flex: 1,
   },
+  mobileCell: { width: 150 },
 
   headerText: {
     ...uiStyles.tableHeaderText,

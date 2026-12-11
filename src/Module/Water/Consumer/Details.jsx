@@ -7,10 +7,12 @@ import axios from 'axios';
 import Colors from '../../Constants/Colors';
 import {
   WATER_CONSUMER_DETAILS_API,
+  WATER_CONSUMER_EDIT_OWNER_MOBILE_API,
   WATER_CONSUMER_PAYMENT_RECEIPT_API,
   WATER_CONSUMER_DUE_API,
 } from '../../../api/apiRoutes';
 import HeaderNavigation from '../../../Components/HeaderNavigation';
+import OwnerMobileCell from '../../../Components/OwnerMobileCell';
 import { CopyableText, CopyableTouchableOpacity } from '../../../Components/CopyableControl';
 import { getToken } from '../../../utils/auth';
 import { PaymentReceiptModal, ViewDemandModal } from './Model';
@@ -84,7 +86,10 @@ function Table({ columns, rows }) {
         {[columns, ...rows].map((row, index) => (
           <View key={index} style={[styles.tableRow, index === 0 && styles.tableHeader]}>
             {row.map((value, column) => (
-              <View key={columns[column]} style={[styles.cell, column === 0 && styles.numberCell]}>
+              <View key={columns[column]} style={[
+                styles.cell, column === 0 && styles.numberCell,
+                columns[column] === 'Mobile' && { width: 150 },
+              ]}>
                 {React.isValidElement(value) ? value : (
                   <Text selectable style={index === 0 ? styles.columnTitle : styles.value}>
                     {value ?? '—'}
@@ -217,7 +222,8 @@ export default function Details({ route, navigation }) {
             <Section title="Owner Details">
               <Table columns={['SL', 'Owner', 'Guardian', 'Mobile']}
                 rows={list(consumer.owners).map((owner, index) => [
-                  index + 1, owner.ownerName, owner.guardianName, owner.mobileNo,
+                  index + 1, owner.ownerName, owner.guardianName,
+                  <OwnerMobileCell key={`${consumer.id}:${owner.id}`} owner={owner} record={consumer} endpoint={WATER_CONSUMER_EDIT_OWNER_MOBILE_API} source="water-consumer" />,
                 ])} />
             </Section>
             <Section title="Payment Details">

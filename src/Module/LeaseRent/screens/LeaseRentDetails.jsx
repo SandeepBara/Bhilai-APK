@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Alert, Linking, Text } from 'react-native';
 import Button from '../../../Components/AppButton';
+import OwnerMobileCell from '../../../Components/OwnerMobileCell';
 import { Panel, RentPage, RentPagination, RentTable, Result, Values } from '../../../Components/RentUI';
-import { LEASE_RENT_DETAILS_API } from '../../../api/apiRoutes';
+import { LEASE_RENT_DETAILS_API, LEASE_RENT_EDIT_OWNER_MOBILE_API } from '../../../api/apiRoutes';
 import { uiStyles } from '../../../style/theme';
 import { list, useRentData } from '../../../utils/rentRequests';
 import { isTrue, leaseFields, ownerFields } from '../leaseRentFields';
@@ -92,7 +93,15 @@ export default function LeaseRentDetails({ route, navigation }) {
               }} fields={leaseFields} />
             </Panel>
             <Panel title="Owner Details">
-              {owners.length ? <RentTable columns={ownerFields} rows={owners} /> : <Text selectable>No owners found.</Text>}
+              {owners.length ? (
+                <RentTable columns={ownerFields.map(([label, field]) => [
+                  label,
+                  field === 'mobileNo'
+                    ? owner => <OwnerMobileCell key={lease.id} owner={owner} record={lease} endpoint={LEASE_RENT_EDIT_OWNER_MOBILE_API} source="lease" />
+                    : field,
+                  field === 'mobileNo' ? { width: 150 } : undefined,
+                ])} rows={owners} />
+              ) : <Text selectable>No owners found.</Text>}
             </Panel>
             <Panel title="Yearly Rate Details">
               {rents.length ? <RentTable columns={rentColumns} rows={rents} /> : <Text selectable>No rent rates found.</Text>}

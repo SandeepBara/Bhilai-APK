@@ -37,6 +37,8 @@ const LoginScreen = ({ navigation }) => {
   const [selected, setSelected] = useState('email'); // Default to 'email'
   const [showPassword, setShowPassword] = useState(false); // Show/hide password
 
+  console.log('LOGIN_API:', LOGIN_API);
+
   const handleLogin = async () => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -91,6 +93,7 @@ const LoginScreen = ({ navigation }) => {
       if (error.response?.status === 401) {
         Alert.alert('Login Failed', 'Incorrect credentials');
       } else {
+        console.error('Login error:', error);
         Alert.alert(
           'Login Failed',
           error.response?.data?.message || 'Something went wrong',

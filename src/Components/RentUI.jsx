@@ -74,14 +74,14 @@ export function RentTable({ columns, rows }) {
     <ScrollView horizontal>
       <View>
         <View style={[styles.row, uiStyles.tableHeader]}>
-          {columns.map(([label]) => (
-            <Text selectable key={label} style={[styles.cell, uiStyles.tableHeaderText]}>{label}</Text>
+          {columns.map(([label, , cellStyle]) => (
+            <Text selectable key={label} style={[styles.cell, uiStyles.tableHeaderText, cellStyle]}>{label}</Text>
           ))}
         </View>
         {rows.map((row, index) => (
           <View key={row.id ?? index} style={[styles.row, index % 2 === 1 && uiStyles.tableStripe]}>
-            {columns.map(([label, field]) => (
-              <View key={label} style={styles.cell}>
+            {columns.map(([label, field, cellStyle]) => (
+              <View key={label} style={[styles.cell, cellStyle]}>
                 {typeof field === 'function' ? field(row) : (
                   <Text selectable style={styles.cellText}>{String(row[field] ?? '—')}</Text>
                 )}

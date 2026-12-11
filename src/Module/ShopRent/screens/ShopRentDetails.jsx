@@ -1,8 +1,9 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Alert, Linking, Text } from 'react-native';
 import Button from '../../../Components/AppButton';
+import OwnerMobileCell from '../../../Components/OwnerMobileCell';
 import { uiStyles } from '../../../style/theme';
-import { SHOP_RENT_DETAILS_API, SHOP_RENT_GENERATE_API } from '../../../api/apiRoutes';
+import { SHOP_RENT_DETAILS_API, SHOP_RENT_EDIT_OWNER_MOBILE_API, SHOP_RENT_GENERATE_API } from '../../../api/apiRoutes';
 import PaymentHistory from '../components/PaymentHistory';
 import ShopRentPayment from '../components/ShopRentPayment';
 import { Panel, Result, ShopPage, ShopTable, Values } from '../components/ShopRentUI';
@@ -54,7 +55,13 @@ export default function ShopRentDetails({ route, navigation }) {
           </Panel>
           <Panel title="Owner Details">
             {list(shop.owners).length ? (
-              <ShopTable columns={ownerFields} rows={list(shop.owners)} />
+              <ShopTable columns={ownerFields.map(([label, field]) => [
+                label,
+                field === 'mobileNo'
+                  ? owner => <OwnerMobileCell key={shop.id} owner={owner} record={shop} endpoint={SHOP_RENT_EDIT_OWNER_MOBILE_API} source="shop-rent" />
+                  : field,
+                field === 'mobileNo' ? { width: 150 } : undefined,
+              ])} rows={list(shop.owners)} />
             ) : <Text selectable style={uiStyles.text}>No owners found.</Text>}
           </Panel>
           <Panel title="Rent History">

@@ -5,6 +5,7 @@ export const SHOP_RENT_MASTER_API = `${shopRentApi}/get-master-data`;
 export const SHOP_RENT_ADD_API = `${shopRentApi}/add`;
 export const SHOP_RENT_SEARCH_API = `${shopRentApi}/search`;
 export const SHOP_RENT_DETAILS_API = `${shopRentApi}/dtl`;
+export const SHOP_RENT_EDIT_OWNER_MOBILE_API = `${shopRentApi}/edit-owner-mobile`;
 export const SHOP_RENT_GENERATE_API = `${shopRentApi}/generate-demand`;
 export const SHOP_RENT_HISTORY_API = `${shopRentApi}/demand-history`;
 export const SHOP_RENT_DUE_API = `${shopRentApi}/due`;
@@ -15,6 +16,7 @@ const leaseRentApi = `${BASE_URL}/api/lease`;
 export const LEASE_RENT_MASTER_API = `${leaseRentApi}/get-master-data`;
 export const LEASE_RENT_SEARCH_API = `${leaseRentApi}/search`;
 export const LEASE_RENT_DETAILS_API = `${leaseRentApi}/dtl`;
+export const LEASE_RENT_EDIT_OWNER_MOBILE_API = `${leaseRentApi}/edit-owner-mobile`;
 export const LEASE_RENT_HISTORY_API = `${leaseRentApi}/demand-history`;
 export const LEASE_RENT_DUE_API = `${leaseRentApi}/due`;
 export const LEASE_RENT_PAY_API = `${leaseRentApi}/pay-due`;
@@ -45,6 +47,7 @@ export const PROPERTY_VALIDATE_HOLDING_API = `${BASE_URL}/api/property/validate-
 export const SAF_INBOX_API = page => `${BASE_URL}/api/property/inbox?page=${page}`;
 export const SAF_SEARCH_API = `${BASE_URL}/api/property/search-saf`;
 export const SAF_DETAILS_API = `${BASE_URL}/api/property/get-saf-dtl`;
+export const SAF_EDIT_OWNER_MOBILE_API = `${BASE_URL}/api/property/saf-edit-owner-mobile`;
 export const SAF_DEMAND_API = `${BASE_URL}/api/property/get-saf-demand`;
 export const SAF_PAY_DEMAND_API = `${BASE_URL}/api/property/pay-saf-demand`;
 export const SAF_RECEIPT_API = `${BASE_URL}/api/property/payment-receipt`;
@@ -66,6 +69,8 @@ export const SAF_POST_NEXT_API = `${BASE_URL}/api/property/post-next`;
 
 export const HOLDING_SEARCH_API = `${BASE_URL}/api/property/search-prop`;
 export const HOLDING_DETAILS_API = `${BASE_URL}/api/property/get-prop-dtl`;
+export const HOLDING_EDIT_OWNER_MOBILE_API = `${BASE_URL}/api/property/prop-edit-owner-mobile`;
+export const HOLDING_EDIT_PHOTO_LOCATION_API = `${BASE_URL}/api/property/prop-edit-contact-location`;
 export const HOLDING_DEMAND_API = `${BASE_URL}/api/property/get-prop-demand`;
 export const HOLDING_PAY_DEMAND_API = `${BASE_URL}/api/property/pay-prop-demand`;
 export const HOLDING_PAYMENT_RECEIPT_API = `${BASE_URL}/api/property/prop-payment-receipt`;
@@ -78,6 +83,7 @@ export const PROPERTY_PAYMENT_MODE_API = `${BASE_URL}/api/property/report/paymen
 
 // Water consumers
 export const WATER_CONSUMER_DETAILS_API = `${BASE_URL}/api/water/consumer/dtl`;
+export const WATER_CONSUMER_EDIT_OWNER_MOBILE_API = `${BASE_URL}/api/water/consumer/edit-owner-mobile`;
 export const WATER_CONSUMER_SEARCH_API = `${BASE_URL}/api/water/consumer/search`;
 export const WATER_CONSUMER_DUE_API = `${BASE_URL}/api/water/consumer/due`;
 export const WATER_CONSUMER_PAYMENT_RECEIPT_API = `${BASE_URL}/api/water/consumer/payment-receipt`;
@@ -89,6 +95,7 @@ export const WATER_CONSUMER_DEMAND_HISTORY_API = `${BASE_URL}/api/water/consumer
 // Solid Waste Management
 export const SWM_SEARCH_API = `${BASE_URL}/api/swm/consumer-search`;
 export const SWM_DETAILS_API = `${BASE_URL}/api/swm/consumer-dtl`;
+export const SWM_EDIT_OWNER_MOBILE_API = `${BASE_URL}/api/swm/consumer-edit-owner-mobile`;
 export const SWM_DEMAND_HISTORY_API = `${BASE_URL}/api/swm/demand-history`;
 export const SWM_DUE_API = `${BASE_URL}/api/swm/consumer-due`;
 export const SWM_GENERATE_DEMAND_API = `${BASE_URL}/api/swm/generate-demand`;

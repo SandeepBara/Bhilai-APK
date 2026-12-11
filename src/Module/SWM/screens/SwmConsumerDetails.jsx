@@ -1,8 +1,9 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Text, View } from 'react-native';
 import Button from '../../../Components/AppButton';
+import OwnerMobileCell from '../../../Components/OwnerMobileCell';
 import { BluetoothReceiptModal } from '../../../Components/BluetoothReceiptModal';
-import { SWM_DETAILS_API, SWM_GENERATE_DEMAND_API, SWM_PAYMENT_RECEIPT_API } from '../../../api/apiRoutes';
+import { SWM_DETAILS_API, SWM_EDIT_OWNER_MOBILE_API, SWM_GENERATE_DEMAND_API, SWM_PAYMENT_RECEIPT_API } from '../../../api/apiRoutes';
 import DemandModal from '../components/DemandModal';
 import { SwmTable, PaginatedSwmTable } from '../components/SwmTable';
 import { Card, Fields, Page } from '../components/SwmUI';
@@ -76,10 +77,12 @@ export default function SwmConsumerDetails({ route, navigation }) {
           </Card>
           <Card title="Owner Details">
             <SwmTable
-              columns={[[ 'SL', 45 ], [ 'Owner', 140 ], [ 'Guardian', 140 ], [ 'Mobile', 120 ], [ 'Email', 180 ], [ 'DOB', 105 ]]}
+              columns={[[ 'SL', 45 ], [ 'Owner', 140 ], [ 'Guardian', 140 ], [ 'Mobile', 150 ], [ 'Email', 180 ], [ 'DOB', 105 ]]}
               data={rows(record.owners)}
               getCells={(owner, number) => [
-                number, owner.ownerName, owner.guardianName, owner.mobileNo, owner.email, owner.dob,
+                number, owner.ownerName, owner.guardianName,
+                <OwnerMobileCell key={`${record.id}:${owner.id}`} owner={owner} record={record} endpoint={SWM_EDIT_OWNER_MOBILE_API} source="swm" />,
+                owner.email, owner.dob,
               ]}
             />
           </Card>

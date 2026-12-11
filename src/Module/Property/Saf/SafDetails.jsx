@@ -1,4 +1,5 @@
 import Icon from 'react-native-vector-icons/MaterialIcons';
+import OwnerMobileCell from '../../../Components/OwnerMobileCell';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ScrollView,
@@ -34,7 +35,7 @@ import axios from 'axios';
 import HeaderNavigation from '../../../Components/HeaderNavigation';
 import { getToken } from '../../../utils/auth';
 import { CopyableText, CopyableTouchableOpacity } from '../../../Components/CopyableControl';
-import { SAF_DEMAND_API, SAF_DOCUMENTS_API, SAF_RECEIPT_API, SAF_DETAILS_API, SAF_PAY_DEMAND_API } from '../../../api/apiRoutes';
+import { SAF_DEMAND_API, SAF_DOCUMENTS_API, SAF_RECEIPT_API, SAF_DETAILS_API, SAF_EDIT_OWNER_MOBILE_API, SAF_PAY_DEMAND_API } from '../../../api/apiRoutes';
 import { uiStyles } from '../../../style/theme';
 const isEnabled = value => [true, 1, '1', 'true'].includes(value);
 const yesNo = value => isEnabled(value) ? 'Yes' : 'No';
@@ -64,14 +65,22 @@ function DetailTable({ title, columns, rows }) {
           <View>
             <View style={[styles.tableRow, styles.tableHeader]}>
               {columns.map(column => (
-                <Text selectable key={column} style={[styles.tableCell, styles.headerText]}>{column}</Text>
+                <Text selectable key={column} style={[
+                  styles.tableCell, column === 'Mobile' && styles.mobileCell, styles.headerText,
+                ]}>{column}</Text>
               ))}
             </View>
             {rows.map((row, index) => (
               <View key={index} style={styles.tableRow}>
-                {row.map((value, column) => (
-                  <Text selectable key={columns[column]} style={styles.tableCell}>{value ?? 'NA'}</Text>
-                ))}
+                {row.map((value, column) => {
+                  const label = columns[column];
+                  const cellStyle = [styles.tableCell, label === 'Mobile' && styles.mobileCell];
+                  return React.isValidElement(value) ? (
+                    <View key={label} style={cellStyle}>{value}</View>
+                  ) : (
+                    <Text selectable key={label} style={cellStyle}>{value ?? 'NA'}</Text>
+                  );
+                })}
               </View>
             ))}
           </View>
@@ -454,7 +463,14 @@ const SafDetails = ({ route, navigation }) => {
           columns={['SL', 'Owner', 'Gender', 'Guardian', 'Relation', 'Mobile', 'Address']}
           rows={ownerList.map((owner, index) => [
             index + 1, owner.ownerName, owner.gender, owner.guardianName,
-            owner.relationType, owner.mobileNo, owner.address,
+            owner.relationType,
+            <OwnerMobileCell
+              key={`${safData?.id}:${owner.id}`}
+              owner={owner}
+              record={safData}
+              endpoint={SAF_EDIT_OWNER_MOBILE_API} source={[true, 1, '1', 'true'].includes(safData?.isApproved) ? 'approved-saf' : 'saf'}
+            />,
+            owner.address,
           ])}
         />
         <DetailRows title="Property Details" fields={[
@@ -955,6 +971,7 @@ const styles = StyleSheet.create({
     borderRightWidth: 0.5,
     flex: 1,
   },
+  mobileCell: { width: 150 },
 
   headerText: {
     ...uiStyles.tableHeaderText,
