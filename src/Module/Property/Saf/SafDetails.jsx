@@ -119,25 +119,13 @@ const SafDetails = ({ route, navigation }) => {
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [payNowModalVisible, setPayNowModalVisible] = useState(false);
   const [paymentType, setPaymentType] = useState(null);
-  const [paymentMode, setPaymentMode] = useState(null);
   const [amount, setAmount] = useState('0.00');
-  const [refNo, setRefNo] = useState('');
-  const [chequeDate, setChequeDate] = useState(null);
-  const [showDatePicker, setShowDatePicker] = useState(false);
-  const [bankName, setBankName] = useState('');
-  const [branchName, setBranchName] = useState('');
   const [paymentReceiptVisible, setPaymentReceiptVisible] = useState(false);
   const [paymentCompleted, setPaymentCompleted] = useState(false);
   const [transactionId, setTransactionId] = useState(null);
 
   const paymentTypeData = [{ label: 'Full', value: 'Full' }];
 
-  const paymentModeData = [
-    { label: 'DD', value: 'DD' },
-    { label: 'Cash', value: 'Cash' },
-    { label: 'NEFT', value: 'NEFT' },
-    { label: 'Cheque', value: 'ChEQUE' },
-  ];
   const [isVisible, setIsVisible] = useState(false);
   const [selectedData, setSelectedData] = useState(null);
   const [visible, setVisible] = useState(false);
@@ -315,10 +303,6 @@ const SafDetails = ({ route, navigation }) => {
     setPaymentType(item.value);
   };
 
-  const handlePaymentModeChange = item => {
-    console.log('Payment Mode selected:', item.value);
-    setPaymentMode(item.value);
-  };
 
   // Update amount when maindata changes - MUST be before any conditional returns
 
@@ -340,7 +324,7 @@ const SafDetails = ({ route, navigation }) => {
     if (workflowId && token) fetchPermission();
   }, [fetchPermission, token, workflowId]);
 
-  const processPayment = async () => {
+  const processPayment = async payment => {
     try {
       const token = JSON.parse(await AsyncStorage.getItem('token'));
       if (!token) {
@@ -351,19 +335,8 @@ const SafDetails = ({ route, navigation }) => {
       const paymentData = {
         id: id,
         paymentType: paymentType?.toUpperCase() || 'FULL',
-        paymentMode: paymentMode?.toUpperCase() || 'CASH',
-        chequeNo: paymentMode === 'Cash' ? '' : refNo || '',
-        chequeDate:
-          paymentMode === 'Cash'
-            ? ''
-            : chequeDate
-            ? chequeDate.toISOString().split('T')[0]
-            : '',
-        bankName: paymentMode === 'Cash' ? '' : bankName || '',
-        branchName: paymentMode === 'Cash' ? '' : branchName || '',
+        ...payment,
       };
-
-      console.log('Processing payment:', paymentData);
 
       // Make payment API call
       const response = await axios.post(
@@ -794,36 +767,19 @@ const SafDetails = ({ route, navigation }) => {
         )}
       </View>
       <PayNowModal
+        key={String(payNowModalVisible)}
         visible={payNowModalVisible}
         onClose={() => setPayNowModalVisible(false)}
         paymentType={paymentType}
         setPaymentType={setPaymentType}
-        paymentMode={paymentMode}
-        setPaymentMode={setPaymentMode}
         amount={amount}
         setAmount={setAmount}
-        refNo={refNo}
-        setRefNo={setRefNo}
-        chequeDate={chequeDate}
-        setChequeDate={setChequeDate}
-        showDatePicker={showDatePicker}
-        setShowDatePicker={setShowDatePicker}
-        bankName={bankName}
-        setBankName={setBankName}
-        branchName={branchName}
-        setBranchName={setBranchName}
-        onProceed={async () => {
-          console.log('Submitting:', {
-            paymentType,
-            paymentMode,
-            amount,
-          });
-
+        onProceed={async payment => {
           // Close payment modal first
           setPayNowModalVisible(false);
 
           // Process the payment
-          const paymentResult = await processPayment();
+          const paymentResult = await processPayment(payment);
 
           if (paymentResult.success) {
             // Store transaction ID for receipt

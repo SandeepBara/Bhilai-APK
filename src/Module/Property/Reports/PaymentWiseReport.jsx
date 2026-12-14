@@ -66,6 +66,8 @@ const PaymentWiseReport = () => {
 
   const paymentModeOptions = [
     { label: 'CASH', value: 'CASH' },
+    { label: 'UPI', value: 'UPI' },
+    { label: 'CARD', value: 'CARD' },
     { label: 'DD', value: 'DD' },
     { label: 'ONLINE', value: 'ONLINE' },
   ];

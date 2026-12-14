@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Dropdown } from 'react-native-element-dropdown';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import PaymentModeFields from '../../../../Components/PaymentModeFields';
 import Button from '../../../../Components/AppButton';
 import { WATER_CONSUMER_DUE_API } from '../../../../api/apiRoutes';
 import { uiColors, uiStyles } from '../../../../style/theme';
-import usePaymentForm, { localDate, modes } from '../../../../utils/usePaymentForm';
+import usePaymentForm, { modes } from '../../../../utils/usePaymentForm';
 import usePaymentPeriod from '../../../../utils/usePaymentPeriod';
 
 const periodLabel = 'Payment Upto';
@@ -16,17 +16,14 @@ const monthYear = new Intl.DateTimeFormat('en-IN', {
 });
 
 export default function WaterConsumerPaymentForm({ id, due, saving, onCancel, onSubmit }) {
-  const [showDate, setShowDate] = useState(false);
   const { payable, options, period, pending, selectPeriod, loading, error, retry } = usePaymentPeriod({
     id, due, dueUrl: WATER_CONSUMER_DUE_API, periodField: 'demandUpto',
   });
-  const { form, nonCash, unavailable, update, confirm } = usePaymentForm({
+  const { form, unavailable, update, confirm } = usePaymentForm({
     payable, saving, disabled: pending || loading || Boolean(error),
     onSubmit: payment => onSubmit({ ...payment, ...(period ? { demandUpto: period } : {}) }),
   });
   const proceedDisabled = saving || unavailable || !form.paymentMode;
-  const method = modes.find(mode => mode.value === form.paymentMode)?.label;
-  const dateLabel = `${method ?? 'Payment'} date`;
   const months = options.map(option => {
     const date = new Date(option.value);
     return Number.isNaN(date.getTime()) ? option : { ...option, label: monthYear.format(date) };
@@ -61,39 +58,7 @@ export default function WaterConsumerPaymentForm({ id, due, saving, onCancel, on
         </>
       )}
       {pending && <Text selectable>Wait for the previous payment to clear.</Text>}
-      {nonCash && (
-        <>
-          <Text selectable style={styles.label}>{form.paymentMode} No.</Text>
-          <TextInput accessibilityLabel="Cheque/DD/Reference No." style={styles.input} editable={!saving}
-            value={form.chequeNo ?? ''} onChangeText={value => update('chequeNo', value)} />
-          <Text selectable style={styles.label}>{dateLabel}</Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={dateLabel}
-            accessibilityState={{ disabled: saving }}
-            disabled={saving}
-            onPress={() => setShowDate(true)}
-            style={[styles.input, styles.dateInput]}
-          >
-            <Text style={uiStyles.text}>
-              {form.chequeDate ? localDate(form.chequeDate) : 'Select a date'}
-            </Text>
-          </Pressable>
-          {showDate && (
-            <DateTimePicker mode="date" value={form.chequeDate ?? new Date()}
-              onChange={(event, date) => {
-                setShowDate(false);
-                if (event.type === 'set' && date) update('chequeDate', date);
-              }} />
-          )}
-          <Text selectable style={styles.label}>Bank Name</Text>
-          <TextInput accessibilityLabel="Bank Name" style={styles.input} editable={!saving}
-            value={form.bankName ?? ''} onChangeText={value => update('bankName', value)} />
-          <Text selectable style={styles.label}>Branch Name</Text>
-          <TextInput accessibilityLabel="Branch Name" style={styles.input} editable={!saving}
-            value={form.branchName ?? ''} onChangeText={value => update('branchName', value)} />
-        </>
-      )}
+      <PaymentModeFields form={form} update={update} saving={saving} />
       <View style={styles.actions}>
         <Pressable accessibilityRole="button" accessibilityState={{ disabled: saving }}
           disabled={saving} onPress={onCancel}

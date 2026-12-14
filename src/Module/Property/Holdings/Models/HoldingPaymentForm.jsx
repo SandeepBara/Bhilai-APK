@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -8,12 +8,12 @@ import {
   View,
 } from 'react-native';
 import { Dropdown } from 'react-native-element-dropdown';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import PaymentModeFields from '../../../../Components/PaymentModeFields';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Button from '../../../../Components/AppButton';
 import { HOLDING_DEMAND_API } from '../../../../api/apiRoutes';
 import { uiColors, uiStyles } from '../../../../style/theme';
-import usePaymentForm, { localDate, modes } from '../../../../utils/usePaymentForm';
+import usePaymentForm, { modes } from '../../../../utils/usePaymentForm';
 import usePaymentPeriod from '../../../../utils/usePaymentPeriod';
 
 const YEAR_LABEL = 'Payment Upto';
@@ -23,7 +23,6 @@ const currency = new Intl.NumberFormat('en-IN', {
 });
 
 export default function HoldingPaymentForm({ id, due, includeSwm, saving, onCancel, onSubmit }) {
-  const [datePickerOpen, setDatePickerOpen] = useState(false);
   const quote = usePaymentPeriod({
     id,
     due,
@@ -32,7 +31,7 @@ export default function HoldingPaymentForm({ id, due, includeSwm, saving, onCanc
     includeSwm,
   });
 
-  const { form, nonCash, unavailable, update, confirm } = usePaymentForm({
+  const { form, unavailable, update, confirm } = usePaymentForm({
     payable: quote.payable,
     saving,
     disabled: quote.pending || quote.loading || Boolean(quote.error),
@@ -43,14 +42,7 @@ export default function HoldingPaymentForm({ id, due, includeSwm, saving, onCanc
     }),
   });
 
-  const method = modes.find(mode => mode.value === form.paymentMode)?.label;
   const proceedDisabled = saving || unavailable || !form.paymentMode;
-  const referenceLabel = `${method ?? 'Payment'} reference number`;
-  const dateLabel = `${method ?? 'Payment'} date`;
-  const bankFields = [
-    ['bankName', 'Bank name'],
-    ['branchName', 'Branch name'],
-  ];
   return (
     <View style={styles.form}>
       {quote.options.length > 0 && (
@@ -110,64 +102,7 @@ export default function HoldingPaymentForm({ id, due, includeSwm, saving, onCanc
         )}
       </View>
 
-      {nonCash && (
-        <View style={styles.bankDetails}>
-          <Text accessibilityRole="header" style={styles.sectionTitle}>
-            {method} details
-          </Text>
-
-          <View style={styles.field}>
-            <Text style={uiStyles.label}>{referenceLabel}</Text>
-            <TextInput
-              accessibilityLabel={referenceLabel}
-              style={uiStyles.input}
-              editable={!saving}
-              value={form.chequeNo ?? ''}
-              onChangeText={value => update('chequeNo', value)}
-            />
-          </View>
-
-          <View style={styles.field}>
-            <Text style={uiStyles.label}>{dateLabel}</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={dateLabel}
-              accessibilityState={{ disabled: saving }}
-              disabled={saving}
-              onPress={() => setDatePickerOpen(true)}
-              style={[uiStyles.input, styles.dateInput]}
-            >
-              <Text style={uiStyles.text}>
-                {form.chequeDate ? localDate(form.chequeDate) : 'Select a date'}
-              </Text>
-            </Pressable>
-          </View>
-
-          {datePickerOpen && (
-            <DateTimePicker
-              mode="date"
-              value={form.chequeDate ?? new Date()}
-              onChange={(event, date) => {
-                setDatePickerOpen(false);
-                if (event.type === 'set' && date) update('chequeDate', date);
-              }}
-            />
-          )}
-
-          {bankFields.map(([key, label]) => (
-            <View key={key} style={styles.field}>
-              <Text style={uiStyles.label}>{label}</Text>
-              <TextInput
-                accessibilityLabel={label}
-                style={uiStyles.input}
-                editable={!saving}
-                value={form[key] ?? ''}
-                onChangeText={value => update(key, value)}
-              />
-            </View>
-          ))}
-        </View>
-      )}
+      <PaymentModeFields form={form} update={update} saving={saving} />
 
       <View style={styles.actions}>
         <Pressable

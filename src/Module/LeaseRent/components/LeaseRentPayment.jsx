@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
-import DateTimePicker from '@react-native-community/datetimepicker';
+import PaymentModeFields from '../../../Components/PaymentModeFields';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import RNFS from 'react-native-fs';
 import { Buffer } from 'buffer';
@@ -8,13 +8,10 @@ import Button from '../../../Components/AppButton';
 import { Choice, Field, Panel, Result, Values } from '../../../Components/RentUI';
 import { LEASE_RENT_DUE_API, LEASE_RENT_PAY_API } from '../../../api/apiRoutes';
 import { uiStyles } from '../../../style/theme';
-import usePaymentForm, { localDate, modes } from '../../../utils/usePaymentForm';
+import usePaymentForm, { modes } from '../../../utils/usePaymentForm';
 import { errorMessage, list, rentRequest, useRentData } from '../../../utils/rentRequests';
 import { dueFields } from '../leaseRentFields';
 
-const bankFields = [
-  ['bankName', 'Bank Name'], ['branchName', 'Branch Name'],
-];
 const yearFields = [['Dues From', 'demandFromFyear'], ...dueFields.slice(0, -1)];
 const waiverDocumentTypes = [
   { signature: 'ffd8ff', label: 'JPG / JPEG', mime: 'image/jpeg', extension: 'jpg' },
@@ -44,7 +41,6 @@ export default function LeaseRentPayment({ id, due, saving, onSavingChange, onCl
   const [gstNo, setGstNo] = useState('N/A');
   const [previousGst, setPreviousGst] = useState('');
   const [remarks, setRemarks] = useState('');
-  const [showDate, setShowDate] = useState(false);
   const [revision, setRevision] = useState(0);
   const inFlight = useRef(false);
   const query = useMemo(() => ({ id, ...(year ? { fyear: year } : {}), isGSTWeaveOff: waiveGst }),
@@ -114,7 +110,7 @@ export default function LeaseRentPayment({ id, due, saving, onSavingChange, onCl
     }
   };
 
-  const { form, nonCash, unavailable, update, confirm } = usePaymentForm({
+  const { form, unavailable, update, confirm } = usePaymentForm({
     payable: total,
     saving,
     disabled: !data || rentDue <= 0 || !year || (waiveGst && !waiverDocument) || !gstValid || paymentPending,
@@ -188,27 +184,7 @@ export default function LeaseRentPayment({ id, due, saving, onSavingChange, onCl
       <Choice label="Transaction Mode" items={modes.map(mode => ({ id: mode.value, label: mode.label }))}
         labelKey="label" value={form.paymentMode} onChange={value => update('paymentMode', value)} disabled={saving} />
 
-      {nonCash && (
-        <>
-          <Field label="Cheque/DD/Reference No." value={form.chequeNo ?? ''} maxLength={255}
-            onChangeText={value => update('chequeNo', value)} editable={!saving} />
-          <Text selectable style={uiStyles.label}>Cheque/DD/Reference Date</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Cheque/DD/Reference Date"
-            disabled={saving} onPress={() => setShowDate(true)} style={[uiStyles.input, styles.dateField]}>
-            <Text style={uiStyles.text}>{form.chequeDate ? localDate(form.chequeDate) : 'Select a date'}</Text>
-          </Pressable>
-          {showDate && (
-            <DateTimePicker mode="date" value={form.chequeDate ?? new Date()} onChange={(event, date) => {
-              setShowDate(false);
-              if (event.type === 'set' && date) update('chequeDate', date);
-            }} />
-          )}
-          {bankFields.map(([key, label]) => (
-            <Field key={key} label={label} value={form[key] ?? ''} maxLength={255}
-              onChangeText={value => update(key, value)} editable={!saving} />
-          ))}
-        </>
-      )}
+      <PaymentModeFields form={form} update={update} saving={saving} />
       <Field label="Remarks" value={remarks} onChangeText={setRemarks} multiline maxLength={255} editable={!saving} />
       <View style={styles.actions}>
         <Pressable accessibilityRole="button" disabled={saving} onPress={close}
